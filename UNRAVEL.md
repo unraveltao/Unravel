@@ -1,12 +1,33 @@
-# Unravel
+# Unravel build and verification guide
 
-Experimental independent language fork based on Anthropic's Rattle research preview.
+Use `.u` for new Unravel programs. Legacy `.rt` modules and Rust dialect
+`.rs` files are supported for compatibility. Existing proof namespaces,
+Bazel targets and internal artifact formats keep their historical names.
 
-Unravel uses `.u` for native source code. Legacy `.rt` files remain supported for the upstream compiler, standard library, and proof ecosystem. Rust dialect files remain `.rs`. The upstream internal proof module names and artifact formats are retained in this initial migration.
+## Build the complete compiler from source
 
-## Build and execute the first example
+Use a fresh checkout on x86-64 Linux with AVX2 or in the Linux filesystem
+of WSL2. Install the [build prerequisites](rattle/README.md#building-from-source)
+including Rust via rustup, GCC, Bash, GNU tools and Bazelisk. The reference
+resource estimate for a full bootstrap is 32 GiB of RAM and several hours.
+Use a fresh checkout because the bootstrap script replaces prior stage outputs.
 
-Supported initial host: x86-64 Linux. On Windows, use WSL2.
+```sh
+(cd antt && rustup target add x86_64-unknown-linux-musl)
+(cd rattle && ./bootstrap.sh)
+cmp rattle/build/stage4/rattle rattle/build/stage5/rattle
+cmp rattle/build/unravel rattle/build/rattle
+bash examples/hello-world/run.sh
+```
+
+Omit the positional compiler argument to start from source. This path builds
+AnTT with Cargo, uses the AnTT reference compiler to build stage 1 and lets
+the compiler build later stages. See [stages and trust assumptions](rattle/bootstrap/README.md).
+For a smaller machine use the [manual workflow](https://github.com/unraveltao/Unravel/actions/workflows/unravel-toolchain.yml)
+with `source` selected. For editing see [Zed setup](editors/zed/README.md)
+and the [language server](editors/lsp/README.md).
+
+## Reference compiler smoke test
 
 Build the pinned AnTT toolchain following [AnTT's build instructions](antt/README.md). The stage-0 reference compiler supports a minimal core-only program:
 
@@ -25,7 +46,7 @@ The complete compiler can be built using [the original bootstrap instructions](r
 
 ## Complete compiler and verification
 
-The manual [Build and verify Unravel workflow](.github/workflows/unravel-toolchain.yml) is intended for the free x86-64 GitHub-hosted Linux runner on this public repository. The default `source` mode uses the original source bootstrap. The optional `seed` mode verifies the SHA-256 of an independently reproduced upstream compiler from commit `3237c1496`, then uses the documented given-compiler bootstrap. Both modes require equal stage-4 and stage-5 compiler binaries and record which bootstrap mode produced the artifact. A separate verification job builds and executes the native `.u` example, rejects the deliberately false contract, and runs the module loader regression tests. The workflow uploads the built compiler, AnTT proof checker, source revision, SHA-256 manifest, license notices and logs.
+The manual [Build and verify Unravel workflow](.github/workflows/unravel-toolchain.yml) is intended for the free x86-64 GitHub-hosted Linux runner on this public repository. The default `source` mode starts with the reference compiler in this repository. The optional `seed` mode verifies the SHA-256 of an independently reproduced upstream compiler from commit `3237c1496`, then uses the documented given-compiler bootstrap. Both modes require equal stage-4 and stage-5 compiler binaries and record which bootstrap mode produced the artifact. A separate verification job builds and executes the native `.u` example, rejects the deliberately false contract, and runs the module loader regression tests. The workflow uploads the built compiler, AnTT proof checker, source revision, SHA-256 manifest, license notices and logs.
 
 When the complete compiler is available at `rattle/build/rattle` (the historical internal Bazel path) and `rattle/build/unravel`, the same acceptance checks can be run locally with the upstream-pinned Bazel version:
 
@@ -36,7 +57,7 @@ bazel build //examples/unravel_rejected:unravel_rejected  # expected failure on 
 bazel test //compiler/driver/tests:driver_tests_run
 ```
 
-The [seed-bootstrap acceptance run (2026-12-23)](https://github.com/unraveltao/Unravel/actions/runs/51318003629) passed. Its stage-4 and stage-5 executables were byte-identical. The native `.u` positive example proved and returned 42, the false postcondition was rejected with the concrete result 42, and the driver suite reported 66 passing tests and zero failures. The generated compiler's SHA-256 was `1e043ff26772e3bce58ad1fcd8f8a0d5eccf6abdf8fb74f5d75545d0db9840ee`. This is the given-compiler bootstrap result; the independent full-source bootstrap is tracked by [the source-mode run](https://github.com/unraveltao/Unravel/actions/runs/51315214158).
+The [seed-bootstrap acceptance run (2026-12-23)](https://github.com/unraveltao/Unravel/actions/runs/51318003629) passed. Its stage-4 and stage-5 executables were byte-identical. The native `.u` positive example proved and returned 42, the false postcondition was rejected with the concrete result 42, and the driver suite reported 66 passing tests and zero failures. The generated compiler's SHA-256 was `1e043ff26772e3bce58ad1fcd8f8a0d5eccf6abdf8fb74f5d75545d0db9840ee`. This result used a prebuilt seed. The independent build is tracked in [the source-mode run](https://github.com/unraveltao/Unravel/actions/runs/51315214158).
 
 The installed complete compiler also built the first two native source files locally, and the resulting executable returned 42. A cold local proof run on a 7.7 GiB WSL virtual machine with 2 GiB swap was interrupted when swap approached capacity during core-library proof checking. Use the cloud workflow for cold proof builds on memory-constrained machines.
 
@@ -51,17 +72,4 @@ echo $?  # observed 42
 
 ## Attribution
 
-The fork retains Rattle's Apache-2.0 license, third-party notices, and upstream code attribution. See [LICENSE](LICENSE), [NOTICE](NOTICE), and the component-specific notices.
-
-## Initial acceptance (2026-12-23)
-
-On x86-64 Ubuntu under WSL2, the initial Unravel source changes were tested in a native Linux build copy and matched to the E-drive project by SHA-256. The pinned AnTT release build succeeded. The reference compiler compiled both `main.u` and `math.u` into a 106,496-byte ELF64 x86-64 program. The compiler exited with 0, and two executions (including the copied executable in the E-drive project) exited with 42, the expected result.
-
-The source-discovery and duplicate-module checks passed. The backend proof check admitted 7 declarations with zero rejections or holes. Stage 0 skipped 101 unsupported core-library items, zero application items, and reported zero uncompiled functions. This smoke test uses `--unproved`; the application's contracts, full compiler self-hosting, and added full-driver regression tests have not been verified.
-
-Local evidence is retained under `rattle/build/unravel-smoke/`, including the binary, machine-readable acceptance record, compilation log, and backend proof log. From the repository root under WSL:
-
-```sh
-./rattle/build/unravel-smoke/first
-echo $?  # observed 42
-```
+Unravel retains Rattle's Apache-2.0 license, third-party notices, and upstream code attribution. See [LICENSE](LICENSE), [NOTICE](NOTICE), and the component-specific notices.
