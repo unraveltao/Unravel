@@ -1,6 +1,6 @@
 # Calling C and Rust
 
-An `extern` block declares functions that the program calls in its own process, and foreign code can call an `extern "C" fn`. The link writes [an adapter](adapters/src/plan.rt) between the two calling conventions for each.
+An `extern` block declares functions that the program calls in its own process, and foreign code can call an `extern "C" fn`. The link writes [an adapter](adapters/src/plan.u) between the two calling conventions for each.
 
 ## C
 
@@ -151,7 +151,7 @@ On a thread that foreign code started, those drops don't wait for a call that on
 
 ## Rattle
 
-An `extern "Rattle"` block declares functions and types that a later crate defines, as [`global`](../../../../library/global/src/lib.rt) does for the allocator. This syntax is provisional. A crate that calls such a function takes its contract as a hypothesis, and only a verdict discharges it. So the block has to be `unsafe`, and as in C's, a function is `unsafe` unless it is marked `safe`.
+An `extern "Rattle"` block declares functions and types that a later crate defines, as [`global`](../../../../library/global/src/lib.u) does for the allocator. This syntax is provisional. A crate that calls such a function takes its contract as a hypothesis, and only a verdict discharges it. So the block has to be `unsafe`, and as in C's, a function is `unsafe` unless it is marked `safe`.
 
 - **`#[unsafe(defines(path))]` on a function makes it the body.** It has no name, has the declared signature and bounds, and is proved to meet each clause of the declared contract. Its closures have that contract's marks and ghost parameters. Proofs call the body of `low::f` `low-extern-f`. A crate marked `total` or `never_panics` can define only a function that is too, though the declaration's `total_if` or `panics_only_if` overrides its crate's mark.
 - **On an alias, it says what the type owns.** The declaring crate's specs give the meaning, as `owned_as`, and prove that it is `Send`, as `owned_anywhere`.

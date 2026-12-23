@@ -98,8 +98,8 @@ prove lib "$(for i in $(seq 160); do
 done)"
 
 core=$(dirname "$0")/../../library/core
-step interface core "$core/src/lib.rt"
-proving_step contracts core "$core/src/lib.rt" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
+step interface core "$core/src/lib.u"
+proving_step contracts core "$core/src/lib.u" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
   $(find -L "$core/proofs" -path '*/proofs/Impls*.antt' -printf '--antt ../proofs/%P=%p\n')
 
 # Its impl has the id of the Drop impl that f's future doesn't have.

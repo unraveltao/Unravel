@@ -6,13 +6,13 @@
 
 ```sh
 cat > crates <<END
-core library/core/src/lib.rt
-os library/os/src/lib.rt
-access library/access/src/lib.rt os
-heap library/heap/src/lib.rt os
-global library/global/src/lib.rt
-alloc library/alloc/src/lib.rt global
-std library/std/src/lib.rt os access heap global alloc
+core library/core/src/lib.u
+os library/os/src/lib.u
+access library/access/src/lib.u os
+heap library/heap/src/lib.u os
+global library/global/src/lib.u
+alloc library/alloc/src/lib.u global
+std library/std/src/lib.u os access heap global alloc
 app app/main.u std
 END
 reference/stage0/stage0.sh --unproved crates ./app

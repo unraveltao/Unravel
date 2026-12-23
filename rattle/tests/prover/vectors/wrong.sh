@@ -13,8 +13,8 @@ proving_step() {
 here=$(dirname "$0")
 core=$here/../../../library/core
 step logic core "${logic[@]}"
-step interface core "$core/src/lib.rt"
-proving_step contracts core "$core/src/lib.rt" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
+step interface core "$core/src/lib.u"
+proving_step contracts core "$core/src/lib.u" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
   $(find -L "$core/proofs" -path '*/proofs/Impls*.antt' -printf '--antt ../proofs/%P=%p\n')
 
 # Proves `matching` after this edit to its source.

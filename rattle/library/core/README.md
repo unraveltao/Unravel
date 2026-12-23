@@ -41,7 +41,7 @@ Unsafe code also says what it owns.
 | `lifetime-a` | The lifetime `'a` |
 | `D-is_total` | Whether the trait object `D` promises that its methods return |
 
-An [`impl Owns`](src/marker.rt) gives `Value`, what a contract sees; `decode`, which reads that off the value's model; and `definition`, what an owner, a `&` and a pinned place hold. It may add [ghost parameters and five optional members](../../docs/BY_HAND.md#a-type-that-owns-raw-memory). Two of those are below, and the contract reference has [`keeps_invariants` and `facts`](../../compiler/proving/statements/README.md#invariants), and [`reads_ends`](../../compiler/proving/statements/README.md#hidden-parts). One more attribute besides `#[total]`, `#[partial]` and `#[never_panics]` bears on a contract.
+An [`impl Owns`](src/marker.u) gives `Value`, what a contract sees; `decode`, which reads that off the value's model; and `definition`, what an owner, a `&` and a pinned place hold. It may add [ghost parameters and five optional members](../../docs/BY_HAND.md#a-type-that-owns-raw-memory). Two of those are below, and the contract reference has [`keeps_invariants` and `facts`](../../compiler/proving/statements/README.md#invariants), and [`reads_ends`](../../compiler/proving/statements/README.md#hidden-parts). One more attribute besides `#[total]`, `#[partial]` and `#[never_panics]` bears on a contract.
 
 | Name | What it says |
 |---|---|
@@ -74,7 +74,7 @@ A trait's methods are in scope in all its forms, and the expected result picks a
 
 Any crate may put `dyn_form`, `tail_form` or `tail_ref_form` on its own type, if the form is its own too. The other attributes are for the library. A pointer that owns its object keeps the table with `Table::into_raw`, and passes it to `object::size_of_hidden`, `align_of_hidden` and `drop_hidden`. [`tests/programs/owner`](../../tests/programs/owner/pointer/src/lib.rt) has one.
 
-`Arc<Mutex<dyn Trait>>` is a pointer and its value's table, from which `src/object/tail.rt` finds the cell's layout. A cell proves that layout once, as a `Tail`, and then works behind each counted pointer.
+`Arc<Mutex<dyn Trait>>` is a pointer and its value's table, from which `src/object/tail.u` finds the cell's layout. A cell proves that layout once, as a `Tail`, and then works behind each counted pointer.
 
 ## What isn't proved
 
@@ -215,7 +215,7 @@ A crate's `default_tactic` is `auto` or one of the sets that add to it.
 - `next_if_eq` compares only with a value of the item's own type.
 - `collect` into a collection with a `start_collecting` takes one item at a time, and doesn't call `from_iter`. `partition` and `unzip` need items that can be dropped.
 - `Flatten` has a second parameter, which is the iterator that each item turns into.
-- A `Box` or a `&mut` of a `dyn Iterator + Drop` is an iterator, also with `Send` or `Sync` (`src/object.rt`). With other bounds, only its methods can be called.
+- A `Box` or a `&mut` of a `dyn Iterator + Drop` is an iterator, also with `Send` or `Sync` (`src/object.u`). With other bounds, only its methods can be called.
 
 ## Lemmas
 

@@ -11,13 +11,19 @@ if [[ -f $config ]]; then
     cd "$root"
 fi
 
+# Pinned toolchain checkouts may still use the legacy library roots.
+library_ext=u
+if [[ ! -f rattle/library/core/src/lib.u && -f rattle/library/core/src/lib.rt ]]; then
+    library_ext=rt
+fi
+
 libraries=(
     --library-crates core,os,access,heap,global,alloc,std
-    core=rattle/library/core/src/lib.rt
-    os=rattle/library/os/src/lib.rt,core
-    access=rattle/library/access/src/lib.rt,core,os
-    heap=rattle/library/heap/src/lib.rt,core,access,os
-    global=rattle/library/global/src/lib.rt,core
-    alloc=rattle/library/alloc/src/lib.rt,core,global
-    std=rattle/library/std/src/lib.rt,core,access,alloc,global,heap,os
+    "core=rattle/library/core/src/lib.$library_ext"
+    "os=rattle/library/os/src/lib.$library_ext,core"
+    "access=rattle/library/access/src/lib.$library_ext,core,os"
+    "heap=rattle/library/heap/src/lib.$library_ext,core,access,os"
+    "global=rattle/library/global/src/lib.$library_ext,core"
+    "alloc=rattle/library/alloc/src/lib.$library_ext,core,global"
+    "std=rattle/library/std/src/lib.$library_ext,core,access,alloc,global,heap,os"
 )

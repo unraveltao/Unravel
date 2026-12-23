@@ -18,4 +18,4 @@ done
 wait
 
 here=$(dirname "$readme")/tests/unsupported
-awk -f "$here/compare.awk" "$readme" "$here"/*/src/*.rt "$TEST_TMPDIR"/*.log
+awk -f "$here/compare.awk" "$readme" "$here"/*/src/*.u "$TEST_TMPDIR"/*.log

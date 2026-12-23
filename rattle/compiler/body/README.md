@@ -38,7 +38,7 @@ A typed body is what elaboration hands to the borrow checker, the proof generato
 
 That is less than `specs/Checking.antt` states. Some of its rules, such as `may_keep`, `take_turns`, `can_empty` and `is_local`, are neither tested nor proved, so `elaborate` is trusted to keep them.
 
-`Writer` writes a body, and can't fail: its callers prove what each call needs (`specs/Writer/Writing.antt`, `specs/Writer/Levels.antt`). A caller that also proves each handle in range, a target for each exit and each variable in scope gets what `Ranged::new` tests from `finish` (`specs/Writer/Fitting.antt`, `specs/Writer/Leading.antt`, `specs/Writer/Seeing.antt`). Only `tests/scribe/src/paid.rt` does so yet.
+`Writer` writes a body, and can't fail: its callers prove what each call needs (`specs/Writer/Writing.antt`, `specs/Writer/Levels.antt`). A caller that also proves each handle in range, a target for each exit and each variable in scope gets what `Ranged::new` tests from `finish` (`specs/Writer/Fitting.antt`, `specs/Writer/Leading.antt`, `specs/Writer/Seeing.antt`). Only `tests/scribe/src/paid.u` does so yet.
 
 `tests/specs/` has the hardest functions of six programs in this form, and wrong bodies. A span counts from the start of its item, so editing another item changes no body.
 

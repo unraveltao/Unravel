@@ -12,8 +12,8 @@ proving_step() {
 
 core=$(dirname "$0")/../../library/core
 step logic core "${logic[@]}"
-step interface core "$core/src/lib.rt"
-proving_step contracts core "$core/src/lib.rt" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
+step interface core "$core/src/lib.u"
+proving_step contracts core "$core/src/lib.u" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
   $(find -L "$core/proofs" -path '*/proofs/Impls*.antt' -printf '--antt ../proofs/%P=%p\n')
 
 callers='fn apply<F: FnOnce(u8) -> u8 + Drop>(f: F, x: u8) requires { F-FnOnce.pre f x } {}

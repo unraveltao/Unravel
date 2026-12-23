@@ -24,12 +24,12 @@ passing=$(find -L compiler/antt/lemmas compiler/antt/accepted/lemmas 2>/dev/null
 
 # No proof may learn that `AnttMayPanic` holds. Only its own module could tell, or another of that name.
 marker=$(grep -vE '^(--.*|)$' compiler/antt/specs/Panics.antt)
-others=$(grep -RlE '\bAnttMayPanic( :| =|[,}].* as )|as AnttMayPanic' compiler tools --include='*.antt' --include='*.rt' | grep -vx compiler/antt/specs/Panics.antt || true)
+others=$(grep -RlE '\bAnttMayPanic( :| =|[,}].* as )|as AnttMayPanic' compiler tools --include='*.antt' --include='*.rt' --include='*.u' | grep -vx compiler/antt/specs/Panics.antt || true)
 [ "$marker" = $'pub AnttMayPanic : Type 0\nAnttMayPanic = Unit {0}\nis_true : AnttMayPanic\nunfolding AnttMayPanic\nis_true = tt' ] && [ -z "$others" ] ||
   { echo "Keep \`AnttMayPanic\` true and opaque."; exit 1; }
 
 trusted() {
-  find -L compiler tools ! -path '*/examples/*' \( -name '*.rt' -o -path '*/specs/*.antt' \) -print0 | xargs -0 cat
+  find -L compiler tools ! -path '*/examples/*' \( -name '*.rt' -o -name '*.u' -o -path '*/specs/*.antt' \) -print0 | xargs -0 cat
 }
 
 whole='Rattle\.\w+\.specs\.Lemmas(\.[A-Z]\w*)+'

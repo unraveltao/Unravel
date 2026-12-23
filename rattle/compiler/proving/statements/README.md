@@ -166,14 +166,14 @@ A `Drop` impl's `drop` may be `releasing`. A bound can't hold that triple, so it
 
 The drop of an `Option`, a `Result`, a pair or a triple ends and panics just as that of what it holds does. So dropping an `Ok` asks nothing of the error's drop.
 
-Another derived drop goes by its fields (`src/data/drops.rt`), unless its type is recursive, has a model or an `impl Owns`, or has a bound whose trait has a bound on a `type Of<X>`.
+Another derived drop goes by its fields (`src/data/drops.u`), unless its type is recursive, has a model or an `impl Owns`, or has a bound whose trait has a bound on a `type Of<X>`.
 
 - **If a field's drop has conditions that name `self`,** they become the owner's, in place of the crate's mark. A mark on the type itself still has to hold.
 - **If a field is generic,** the drop ends if either its mark or its fields say so, and may panic only if both do.
 - **Its `dropped`** is the product of its generic fields' and its `&mut` fields'. It leaves out a `&'static mut` and a `&mut` inside a field that isn't generic, and says nothing if the impl has a `Copy` bound. If a generic field's drop leads back to this one, as through an `Id<Node<T>>`, it leaves out that field, and may leave out the others too.
 - **If the type has an invariant,** which may make up for its fields' conditions, the drop ends and panics by its marks alone. It still has that `dropped`, unless it has a type parameter or a `pin` field, where proving that could ask something of the author.
 
-A clause that cites one of these trusts `src/data/drops/claims.rt`, and a private field can change them.
+A clause that cites one of these trusts `src/data/drops/claims.u`, and a private field can change them.
 
 ## Words that aren't a spec
 
@@ -212,7 +212,7 @@ A `dyn`'s contract is part of its type's name, which can hold only a formula tha
 
 A method with ghost parameters or several triples keeps them, but such a `dyn` is made and called only by hand. It can't be called under a `for<'a>`, or through an opened `dyn`.
 
-If a method is `final`, takes `self` by value or names `Self` elsewhere, that name also has each bound as a generic function would assume it (`src/code/hiding.rt`). Clauses see such a value as they see the `dyn`'s, by its model. A clone's model may differ from its original's, so nothing relates a ghost member's values at the two.
+If a method is `final`, takes `self` by value or names `Self` elsewhere, that name also has each bound as a generic function would assume it (`src/code/hiding.u`). Clauses see such a value as they see the `dyn`'s, by its model. A clone's model may differ from its original's, so nothing relates a ghost member's values at the two.
 
 ## Bounds
 
@@ -244,7 +244,7 @@ A contract doesn't assume a `Copy`, `Sync` or `Unpin` bound that is for all life
 
 ## What a `dyn`'s trait may mention
 
-Traits may mention each other's `dyn`s, or their own, if they have no clauses, ghost members, associated types or const parameters, and each such `dyn` has just the trait's own parameters, in order (`src/code/groups.rt`).
+Traits may mention each other's `dyn`s, or their own, if they have no clauses, ghost members, associated types or const parameters, and each such `dyn` has just the trait's own parameters, in order (`src/code/groups.u`).
 
 A bound on one of a trait's parameters may have associated types, as in `Parser<I: Iterator>`, if no method's signature reads that bound. A ghost member's type then can't name `I-Item`, since it would see the `dyn`'s own values.
 
@@ -252,7 +252,7 @@ A `dyn` promises nothing of a method whose types keep one of the witnesses that 
 
 ## Lifetimes
 
-A contract assumes each `'b: 'a` and `T: 'a` that its signature or its impl's header implies, as well as those that are written. So does a bound or a `dyn` such as `Fn(&mut Reader<'_, '_>)`, of the lifetimes that each call picks. The exceptions are a `'b: 'a` on a lifetime that a drop ignores, and one from a `&'a X<'b>` if each call of a closure picks only `'a`. The closure assumes that one when its body needs it, unless it is returned. One in a `let` also assumes it if its annotation elides both lifetimes and has the reference inside another type. An `async fn` assumes nothing from `Reader<'b>: 'a` or `&'static [&'b str]`, and no plain function does from `Reader<'b>: 'static` or its impl's `Reader<'b>: 'a`, so write the bound on `'b`. Of a method's own lifetimes, it assumes only what its trait's signature implies, and nothing if that is `async` or a bound names the longer one. An impl whose header implies a `'b: 'a` can't meet a bound that is for all of `'a`. A closure also assumes the bounds of each closure that its header mentions. In its result, it assumes what a future, an `impl Trait`, a `*mut`'s target or a named type's invariant argument implies, but not what a `&mut`'s target does. Its result implies a `T: 'a` unless the rest of its header does. A `T: 'a` says that `T`'s lifetime outlives `'a`, and its bounds hold throughout that (`src/scope/outlives.rt`). An associated type that a bound leaves open outlives whatever all of that bound's arguments do. If those have several lifetimes, a contract says so only of a type that its signature or a bound's method borrows.
+A contract assumes each `'b: 'a` and `T: 'a` that its signature or its impl's header implies, as well as those that are written. So does a bound or a `dyn` such as `Fn(&mut Reader<'_, '_>)`, of the lifetimes that each call picks. The exceptions are a `'b: 'a` on a lifetime that a drop ignores, and one from a `&'a X<'b>` if each call of a closure picks only `'a`. The closure assumes that one when its body needs it, unless it is returned. One in a `let` also assumes it if its annotation elides both lifetimes and has the reference inside another type. An `async fn` assumes nothing from `Reader<'b>: 'a` or `&'static [&'b str]`, and no plain function does from `Reader<'b>: 'static` or its impl's `Reader<'b>: 'a`, so write the bound on `'b`. Of a method's own lifetimes, it assumes only what its trait's signature implies, and nothing if that is `async` or a bound names the longer one. An impl whose header implies a `'b: 'a` can't meet a bound that is for all of `'a`. A closure also assumes the bounds of each closure that its header mentions. In its result, it assumes what a future, an `impl Trait`, a `*mut`'s target or a named type's invariant argument implies, but not what a `&mut`'s target does. Its result implies a `T: 'a` unless the rest of its header does. A `T: 'a` says that `T`'s lifetime outlives `'a`, and its bounds hold throughout that (`src/scope/outlives.u`). An associated type that a bound leaves open outlives whatever all of that bound's arguments do. If those have several lifetimes, a contract says so only of a type that its signature or a bound's method borrows.
 
 The bounds of a `type Edges<'a>` hold while `'a` and the trait's `Self` last. They hold only for the call if the trait's arguments, `Self` included, have several type parameters or lifetimes that may end.
 
@@ -335,24 +335,24 @@ In a clause, `.N` on a tuple of 2 to 12 fields means what it does in code. A lon
 
 ## Clones
 
-`clone` ensures its impl's `is_clone`, which says nothing by default. A derive that just copies says that the clone is equal. Any other gives a pair (`src/data/clones.rt`), as in `tests/prover/clones`:
+`clone` ensures its impl's `is_clone`, which says nothing by default. A derive that just copies says that the clone is equal. Any other gives a pair (`src/data/clones.u`), as in `tests/prover/clones`:
 
 0. Each field's `is_clone`, by name. For an enum, the clone is also the same variant. This says nothing if the type is recursive or has a model.
 1. That the clone is equal, given that each of those is equality. A field that is just copied needs no premise, and two with one impl share theirs. core's `specs/Traits/Clone.antt` has the lemmas.
 
 That premise is false if the type is `Unseen`, or recurs through another of the crate's derives, or through any impl but those of `Box`, `Vec`, `Option`, arrays and pairs. It is also false if a field fits several impls, or its impl has a bound that leaves an associated type open. Nothing is then said of that field. Write the impl to say more.
 
-With `K: ExactClone` beside `K: Clone`, a function assumes the law `K-Clone-exact`, that a clone equals its original (`src/traits/exact_clones.rt`). A caller passes on its own law, or computes one from its impl's member `exact`. A derive has that if each of its premises' impls does. Through a bound, a generic method with those two of its own has equality as `is_clone`.
+With `K: ExactClone` beside `K: Clone`, a function assumes the law `K-Clone-exact`, that a clone equals its original (`src/traits/exact_clones.u`). A caller passes on its own law, or computes one from its impl's member `exact`. A derive has that if each of its premises' impls does. Through a bound, a generic method with those two of its own has equality as `is_clone`.
 
 A derived clone has its type's invariant as a goal. That has a default answer if each field whose name is in the invariant's text is just copied, which a generic type like `Option<u8>` isn't.
 
 ## Defaults
 
-A derived `default` ensures each field's `is_default`, by name (`src/data/defaults.rt`), as in `tests/prover/clones/defaults`. A tuple's is a product. For an enum, it says that the value is the `#[default]` variant. For a struct that is recursive or has a model, it gives a value for each field, that the whole is made of those, and then what each field's impl says. Nothing is said of a field whose impl can't be found as above, or leads back to this one, nor of a type that is `Unseen`, or has an `impl Owns`, `given`, or a model and a private field. Write the impl to say more.
+A derived `default` ensures each field's `is_default`, by name (`src/data/defaults.u`), as in `tests/prover/clones/defaults`. A tuple's is a product. For an enum, it says that the value is the `#[default]` variant. For a struct that is recursive or has a model, it gives a value for each field, that the whole is made of those, and then what each field's impl says. Nothing is said of a field whose impl can't be found as above, or leads back to this one, nor of a type that is `Unseen`, or has an `impl Owns`, `given`, or a model and a private field. Write the impl to say more.
 
 ## Derived `Debug`
 
-A derived `Debug` `shows` the variant's name and each field's text (`src/data/debugs.rt`), as in `tests/prover/derives/shown`. It says nothing of a variant if a field's impl says nothing, leads back to this one, or isn't the only one that fits, as when a named impl does too. It says nothing at all if the type is recursive, or has a model or an `impl Owns`. `specs/Impls.antt` may replace what it says.
+A derived `Debug` `shows` the variant's name and each field's text (`src/data/debugs.u`), as in `tests/prover/derives/shown`. It says nothing of a variant if a field's impl says nothing, leads back to this one, or isn't the only one that fits, as when a named impl does too. It says nothing at all if the type is recursive, or has a model or an `impl Owns`. `specs/Impls.antt` may replace what it says.
 
 ## Members that an impl leaves out
 
@@ -365,7 +365,7 @@ An impl owes each ghost member that has no default and no line. The error names 
 
 ## Fields that take a part of a bound
 
-If a field may use a part of a bound, as one of type `T::Item` does, the type takes each of that bound's associated types and witnesses as a further parameter (`src/scope/inner.rt`). So the values of `Peeking<S>` are `Peeking-Value S S-Item`. An associated type that takes one lifetime is such a parameter at each of the type's invariant lifetimes. A field can't give it another lifetime or use its bounds. Nor can it use any other generic associated type, a part of a `for<'a>` or of an `Fn` bound, or an inner bound by an `unsafe trait`.
+If a field may use a part of a bound, as one of type `T::Item` does, the type takes each of that bound's associated types and witnesses as a further parameter (`src/scope/inner.u`). So the values of `Peeking<S>` are `Peeking-Value S S-Item`. An associated type that takes one lifetime is such a parameter at each of the type's invariant lifetimes. A field can't give it another lifetime or use its bounds. Nor can it use any other generic associated type, a part of a `for<'a>` or of an `Fn` bound, or an inner bound by an `unsafe trait`.
 
 A type's name also has what MIR passes for each bound that it declares. A generic associated type's bound has one witness for all lifetimes, so `Pairs<S::Items<'a>>` has no proof at an `S` whose `Items` wraps another parameter's. Leave the bound off the struct for that. An impl can't inherit a method that names such a type if one of those further parameters gets a lifetime from it, so it has to write that method.
 
@@ -391,7 +391,7 @@ A ghost field is a claim about the real fields of its struct or variant, and eve
 
 It is a goal where a value is built, and after a field has been written or lent mutably. A join or a loop's head names only the whole value of an enum. So if that value differs there, its invariants are goals on each way in that has changed it.
 
-A ghost field may cite the members of a bound that its type is keyed by, and of that bound's supertraits and its associated types' bounds, as `T-Ord.cmp` in `#[keyed_by(Ord)] struct Heap<T: Ord>`. A trait with no named impls can be a key too if it has an associated type, as `Future` does, or is unsafe and has ghost members. The type's name then keeps the invariant, and so does that of a generic type that holds it (`src/data/kept.rt`). Such a generic type can't be mutually recursive, or have a generic associated type in a field. It may recur as an argument instead, as in `struct Value<H>(Repr<H, Value<H>>)`. A bound that has one can't be cited, nor can one with an open associated type under `for<..>`. Adding a private one to a generic type changes its crate's interface. `tests/programs/keyed` has examples. The same goes for a type with ghost fields that holds another crate's type with a model, at generic arguments, as `VecDeque<T>`.
+A ghost field may cite the members of a bound that its type is keyed by, and of that bound's supertraits and its associated types' bounds, as `T-Ord.cmp` in `#[keyed_by(Ord)] struct Heap<T: Ord>`. A trait with no named impls can be a key too if it has an associated type, as `Future` does, or is unsafe and has ghost members. The type's name then keeps the invariant, and so does that of a generic type that holds it (`src/data/kept.u`). Such a generic type can't be mutually recursive, or have a generic associated type in a field. It may recur as an argument instead, as in `struct Value<H>(Repr<H, Value<H>>)`. A bound that has one can't be cited, nor can one with an open associated type under `for<..>`. Adding a private one to a generic type changes its crate's interface. `tests/programs/keyed` has examples. The same goes for a type with ghost fields that holds another crate's type with a model, at generic arguments, as `VecDeque<T>`.
 
 An `impl Owns` that has to name such a type says `ghost keeps_invariants = { true };`. Its `definition` then gets the last argument of `types.Heap-name` as `Heap-invariants`, for each such type in its fields, and as `Heap-invariants-2` for the second mention of a type with that name. See `tests/prover/kept`.
 
@@ -501,7 +501,7 @@ A ring is the types that reach each other through their fields, or one type that
 
 `Node-list-view` gives the list that a copy stands for, and `Node-list-back` is the way back. They take a level only if the type does. A variant's further pairs are `pair-2` and so on. If one member derives a comparison or `Hash`, they all have to.
 
-A mention inside `PhantomData`, `NonNull` or a typed index like `Id<Node>` isn't recursion (`src/data/phantoms.rt`), unless the index has a bound, a model or a ghost field, or is another crate's and has private fields. A clause sees such an index as `types.Id ⊤`. If `Id`'s impl of a trait has a bound on its argument, `Node`'s derived impl can't cite it. So a clone or a default then says nothing of that field, and a `Debug` of that variant.
+A mention inside `PhantomData`, `NonNull` or a typed index like `Id<Node>` isn't recursion (`src/data/phantoms.u`), unless the index has a bound, a model or a ghost field, or is another crate's and has private fields. A clause sees such an index as `types.Id ⊤`. If `Id`'s impl of a trait has a bound on its argument, `Node`'s derived impl can't cite it. So a clone or a default then says nothing of that field, and a `Debug` of that variant.
 
 No member may have a model, and only a type that recurs just as a `Box` of itself may have a ghost field. Each member has to pass all its parameters on in order. The block has to be within `limits::MAX_RING_SIZE`, which about 70 enums of six variants reach, or about 30 if each also has two copies. A type that recurs in any other way, as through a map, a reference or another generic type, is `Unseen`. An `impl Model` can give it other values if each way round passes a type with one, and each generic type on the way is a `Box`, a `Vec`, an `Arc`, an `Rc`, a `BTreeMap`, an array, a pair or a type that holds its parameters only in those, like `Option` and `VecDeque`. If each of its variants has such a field, the impl also names one value, as `ghost any = { .. };`, which is what a model of no value reads as. A type that holds a parameter in another crate's such type, but for `Option`, has to be in the crate that recurs through it.
 
@@ -558,7 +558,7 @@ impl<level m, T> Pool<m, T> {
 - **It can give its module levels and terms.** An item that it brings at given arguments shares its name with no other import.
   - They can name the prelude, `specs`, `types`, and what an earlier line or an outer scope imports. In them, `M-` is the facade's own name for the module. They can't call a tactic, and an imported instance fills none of their arguments.
   - In a trait or an impl they can also name its generics and `Self`, but for a signed or `bool` const parameter. Its members, and a bound's, such as `T-Ord`, aren't among those.
-  - Nothing inside captures or hides such a name. Each binder of a generic has an identity, from `drafts/src/identities.rt`, and the terms see only those. So a clause that lacks the generic, such as an inner item's, can't use the import. A level goes by its name, which no inner item may declare again.
+  - Nothing inside captures or hides such a name. Each binder of a generic has an identity, from `drafts/src/identities.u`, and the terms see only those. So a clause that lacks the generic, such as an inner item's, can't use the import. A level goes by its name, which no inner item may declare again.
   - AnTT reads the terms at each clause that uses the import. So it doesn't check an unused one's. The checks of a header's text, such as that of the order of fields, take in the terms of each import around it. A foreign function with clauses can't be an axiom under such an import, since the verdict wouldn't print the terms.
 - **It never changes what a name in scope means.** Importing over the prelude or another import is an error, unless it is the same item or both are constructors. So is an operator with such a name for a part, or with no new part. The names that [hide the prelude's](#the-prelude) hide an import too, and an item's name, such as a constant's, doesn't.
 - **A library's first name, such as `Rattle`, keeps its meaning in a clause.** No import in source, and no module at the top of `specs/` or `proofs/`, may have it, and a field of a variable can't read as such a path. An AnTT file can still give it to its own child module or import.
@@ -582,9 +582,9 @@ Only `main`'s clauses have `this-call.inputs`. Any other function names the prog
 
 Calling an `F: FnMut(A)` needs `F-FnMut.pre`. With `F: Unconditional` too, that always holds, and callers may pass only a closure with no `requires`, or a reference to one. A written impl also serves if it keeps the default `pre`, or if its `pre` is just `F-FnMut.pre` for such an `F`, as a `Box`'s is. A `dyn FnMut(A) + Unconditional` is the same, except that its `post` promises nothing. With `where fn(A): Unconditional`, that type of function pointer has the default contract, which requires and promises nothing. That doesn't cover a pointer inside it, and is refused if the impl's header has the same type unmarked, or a parameter has it at other lifetimes.
 
-A closure that stays in its function may have its `pre` and `post` read off its body, as `../derivation/README.md` says. Those aren't trusted, and a written clause is never changed (`src/closures/inferred.rt`).
+A closure that stays in its function may have its `pre` and `post` read off its body, as `../derivation/README.md` says. Those aren't trusted, and a written clause is never changed (`src/closures/inferred.u`).
 
-A function that is passed by name is a closure with that function's contract (`src/closures/paths.rt`). Its `pre` and `post` are the function's `requires` and `ensures`, it ends and panics when the function does, and it is unconfined if the function is. Neither member sees `this-call`. So a `requires` that names it, or comes from a spec, has to hold at every call, and such an `ensures` holds at some. Write a closure that calls the function in these cases:
+A function that is passed by name is a closure with that function's contract (`src/closures/paths.u`). Its `pre` and `post` are the function's `requires` and `ensures`, it ends and panics when the function does, and it is unconfined if the function is. Neither member sees `this-call`. So a `requires` that names it, or comes from a spec, has to hold at every call, and such an `ensures` holds at some. Write a closure that calls the function in these cases:
 
 - It has ghost parameters, several triples, starred clauses, or only a contract about IO or locks. Each of those is refused.
 - It has a `requires`, even one that always holds, and the bound is `Unconditional`.

@@ -26,7 +26,7 @@ compile() {
   step export "$1" rtg "$1.rtb"
 }
 
-compile core "$here/../../library/core/src/lib.rt"
+compile core "$here/../../library/core/src/lib.u"
 core=(--interface core.rti --codegen-interface core.rtc)
 
 for source in accepted_*.rt; do

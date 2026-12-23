@@ -106,7 +106,7 @@ for depth in 12 160; do
 done
 
 # This program builds a type of depth 300 as it runs, and overflows if that is too deep.
-core=$here/../../library/core/src/lib.rt
+core=$here/../../library/core/src/lib.u
 "$rattle" interface --library-crates core --crate-name core --output core.rti "$core"
 while read -r depth outcome; do
   "$rattle" mir --library-crates core --crate-name core --max-type-depth "$depth" --output core.mir "$core"

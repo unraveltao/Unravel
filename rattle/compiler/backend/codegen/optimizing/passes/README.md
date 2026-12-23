@@ -18,10 +18,10 @@ Every code generator takes x86-64's instructions, their bytes and the proof that
 | `../run/specs/Run.antt` | `⊑` |
 | `../ir/mid/specs/Meaning.antt`, `../ir/low/specs/Meaning.antt` | What Mid and Low do |
 | `../assumed/specs/Assumed.antt` | What the passes assume |
-| `simplify/src/lib.rt`, `share/src/lib.rt` | Two contracts that end in `⊑` |
+| `simplify/src/lib.u`, `share/src/lib.u` | Two contracts that end in `⊑` |
 | `simplify/README.md` | The order of the largest pass, and of its rules. Their lemmas are in `lemmas/Walking/` |
 | `specs/Internal.antt` | What each pass ensures, in order |
-| `src/lib.rt` | The function that runs the passes |
+| `src/lib.u` | The function that runs the passes |
 
 ## The crates, roughly in the order in which they run
 
@@ -52,12 +52,12 @@ Every code generator takes x86-64's instructions, their bytes and the proof that
 
 ## Choices
 
-- A loop that does nothing goes only if a check shows that it ends (`loops/src/counted.rt`).
+- A loop that does nothing goes only if a check shows that it ends (`loops/src/counted.u`).
 - A shared tail can't leave a loop of empty jumps behind (`../theory/back/alloc/specs/Merged.antt`).
-- A float of 32 bits crosses a call with anything above it. Lowering cuts what arrives, and `simplify/src/cleanup/loose.rt` drops the cuts that nothing needs.
+- A float of 32 bits crosses a call with anything above it. Lowering cuts what arrives, and `simplify/src/cleanup/loose.u` drops the cuts that nothing needs.
 - `Address` names a symbol by its number, so no step of `simplify` reads statics or adds to that number.
 - No function calls itself. A search of fixed depth is a loop, over `compiler/base/shallow` where it branches.
 - The theorems here are about one function, and nothing here links a program.
-- The tables are large, and lie in zeroed pages that are touched only as they are used (`../worker/src/zeroed.rt`).
+- The tables are large, and lie in zeroed pages that are touched only as they are used (`../worker/src/zeroed.u`).
   So no step may clear a whole table, or keep one on the stack.
 - The only target is x86-64-v3. Words have 64 bits.

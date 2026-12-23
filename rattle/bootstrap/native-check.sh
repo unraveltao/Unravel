@@ -14,9 +14,14 @@ revision=$(git rev-parse --verify --end-of-options "${1:-HEAD}")
 out=$(mktemp -d "${TMPDIR:-/tmp}/unravel-native-XXXXXXXX")
 echo "Native bootstrap workspace: $out"
 echo "$revision" > "$out/revision"
-# GNU tar refuses to overwrite a .u file if both extensions already exist.
+# Check the tracked names themselves. Do not translate legacy paths here.
 git archive "$revision" |
-    tar --keep-old-files --transform='flags=rs;s|^\(.*/src/.*\)\.rt$|\1.u|' -xf - -C "$out"
+    tar --keep-old-files -xf - -C "$out"
+legacy=$(find "$out/rattle/compiler" "$out/rattle/library" -path '*/src/*.rt' -print -quit)
+if [[ -n $legacy ]]; then
+    echo "Legacy source in the native tree: $legacy" >&2
+    exit 1
+fi
 cd "$out/rattle"
 source bootstrap/steps.sh
 mkdir -p build/cargo/release

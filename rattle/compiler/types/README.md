@@ -1,13 +1,13 @@
 # Types
 
-This crate has source types, the items that declare them, and their inference. Every pass from name resolution to lowering uses it. Start with `src/head.rt`, and then read `specs/Unify.antt`.
+This crate has source types, the items that declare them, and their inference. Every pass from name resolution to lowering uses it. Start with `src/head.u`, and then read `specs/Unify.antt`.
 
 ## Big ideas
 
 1. **A type is an index into a table.** Each item and each body has its own table, so threads share no interner, and an item's encoding depends on nothing else.
 2. **Types, bounds and witnesses have one form:** a head, its lifetimes and its children. A witness is the evidence that a bound holds. So the trait solver finds a witness just as inference finds a type.
 3. **Unification ignores lifetimes and universe levels.** The borrow checker and the prover infer them afterwards.
-4. **A generic associated type is two hidden traits,** one for the type and one for its bounds. So most passes treat it as any other trait's associated type (`src/family.rt`).
+4. **A generic associated type is two hidden traits,** one for the type and one for its bounds. So most passes treat it as any other trait's associated type (`src/family.u`).
 
 ## Limits of generic associated types
 
@@ -18,7 +18,7 @@ This crate has source types, the items that declare them, and their inference. E
 
 ## Limits of associated types under a `for<..>`
 
-Such a type names the lifetimes that it is taken at (`src/table/binder.rt`).
+Such a type names the lifetimes that it is taken at (`src/table/binder.u`).
 
 - A header can name one only in a bound, and there not in a function type, a `dyn` or a closure's parameters. `tests/errors/lifetimes/projections/misplaced_projection.rt` has the forms that are refused.
 - A call through a `dyn for<..>` can't name a type that the `dyn` leaves open.

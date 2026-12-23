@@ -23,7 +23,7 @@ Generic code is compiled once, and reads sizes, offsets and methods from tables.
 | `runtime` | The procedures, in a structured assembly | `Routines`, `Protocol`, then `Proofs/Routines` |
 | `cache` | The cache as the refinement statement sees it | `Instance`, `Reads` |
 | `assembly` | From the procedures to x86 | `Compile` |
-| The crate | The runtime as an object | `src/routine.rt`, then `lemmas/Running` |
+| The crate | The runtime as an object | `src/routine.u`, then `lemmas/Running` |
 
 ## Why the runtime isn't in Rattle
 

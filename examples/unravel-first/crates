@@ -1,2 +1,2 @@
-core ../../rattle/library/core/src/lib.rt
+core ../../rattle/library/core/src/lib.u
 app main.u

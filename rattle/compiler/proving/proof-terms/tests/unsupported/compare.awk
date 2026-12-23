@@ -30,7 +30,7 @@ FILENAME ~ /\.md$/ {
 }
 
 # A case lasts until the next one.
-FILENAME ~ /\.rt$/ {
+FILENAME ~ /\.u$/ {
   if (sub(/^\/\/ Limit: /, "")) {
     current = FILENAME ":" FNR
     refused[current] = 0

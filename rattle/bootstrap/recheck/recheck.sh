@@ -108,7 +108,7 @@ if [ "${MIR:-}" ]; then
     -v terms=RattleGenerated.Terms -f "$here/quote.awk" cut.listing
 fi
 # The caches choose this limit, and the claim holds only at it.
-depth=${MAX_TYPE_DEPTH:-$(sed -En 's/^pub const DEFAULT_TYPE_DEPTH: u32 = ([0-9]+);/\1/p' "$root/compiler/limits/src/lib.rt")}
+depth=${MAX_TYPE_DEPTH:-$(sed -En 's/^pub const DEFAULT_TYPE_DEPTH: u32 = ([0-9]+);/\1/p' "$root/compiler/limits/src/lib.u")}
 [ "$(number max_type_depth | sed -E 's/^0x0*//')" = "$(printf %x "$depth")" ] ||
   { echo "error: the proof isn't for a type depth of $depth; MAX_TYPE_DEPTH chooses another" >&2; exit 1; }
 cat > src/Whole.antt << END

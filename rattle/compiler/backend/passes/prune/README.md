@@ -22,10 +22,10 @@ An executable built from a pruned copy of some MIR is `IsBuiltFrom` the original
 | `pruning_composes` | `theory/src/Proofs/Theorem.antt` | On any target, if the original is safe then so is the copy, and the original allows all that the copy does |
 | `pruned_build` | `executable/lemmas/Theorem.antt` | `ArePruned` carries `IsBuiltFrom` back to the original |
 | `hollowing_composes`, `hollowing_builds` | `theory/src/Proofs/Theorem.antt`, `executable/lemmas/Hollowed.antt` | The same two, for a copy with emptied functions |
-| `hollow` | `pass/src/emptying.rt` | It doesn't panic, and what it gives meets `Hollows` |
+| `hollow` | `pass/src/emptying.u` | It doesn't panic, and what it gives meets `Hollows` |
 | `vacating_composes`, `vacating_builds` | `theory/src/Proofs/Theorem.antt`, `executable/lemmas/Vacated.antt` | The same two, for a copy with emptied statics |
-| `vacate` | `pass/src/vacating.rt` | What it gives meets `Vacates` |
-| `prune` | `pass/src/walk.rt` | It doesn't panic, and gives crates that meet `Prunes`, unless an id is used twice |
+| `vacate` | `pass/src/vacating.u` | What it gives meets `Vacates` |
+| `prune` | `pass/src/walk.u` | It doesn't panic, and gives crates that meet `Prunes`, unless an id is used twice |
 
 `Prunes` is in `executable/specs/Pruned.antt`, and `pruning_builds` carries `IsBuiltFrom` back through it.
 

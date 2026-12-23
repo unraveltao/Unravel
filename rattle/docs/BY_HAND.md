@@ -121,7 +121,7 @@ End an unfinished script with `?`, and the error prints the goal there, as one l
 
 ## Arguments and clauses
 
-[`there_and_back(target, value)`](../library/core/tests/unaligned/pointers/src/lib.rt) writes `value` to the bytes that its `requires*` owns, and reads it back. [Its proof](../library/core/tests/unaligned/pointers/proofs/Lib.antt) starts like this, with `g` for the generic arguments and `a` for what the caller picks. Its calls need the two `let instance` lines.
+[`there_and_back(target, value)`](../library/core/tests/unaligned/pointers/src/lib.u) writes `value` to the bytes that its `requires*` owns, and reads it back. [Its proof](../library/core/tests/unaligned/pointers/proofs/Lib.antt) starts like this, with `g` for the generic arguments and `a` for what the caller picks. Its calls need the two `let instance` lines.
 
 ```antt
 there_and_back-by_hand G B g uses met _ =
@@ -419,7 +419,7 @@ Such a type may owe more proofs. If it is `Send` or `Sync`, that is [`Held-threa
 | `ghost facts = { λ it. .. };` | [What holds of every value](../compiler/proving/statements/README.md#a-types-facts) |
 | `ghost keeps_invariants = { true };` | `definition` names [a type whose name keeps its invariant](../compiler/proving/statements/README.md#invariants). |
 | `ghost reads_ends = { true };` | `decode` [reads `π` itself](../compiler/proving/statements/README.md#hidden-parts). |
-| `ghost allows: { .. };` | With a type and no value, it is a ghost parameter of the type, as [`File`'s](../library/std/src/fs/file.rt) is. |
+| `ghost allows: { .. };` | With a type and no value, it is a ghost parameter of the type, as [`File`'s](../library/std/src/fs/file.u) is. |
 
 ### An atomic
 

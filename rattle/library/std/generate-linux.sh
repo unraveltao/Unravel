@@ -2,7 +2,7 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
 
-# Writes src/os/linux.rt and its proofs from the table of signatures. It needs antt on the PATH.
+# Writes src/os/linux.u and its proofs from the table of signatures. It needs antt on the PATH.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -507,7 +507,7 @@ replace() {
   printf '%s\n' "$head$2" > "$1"
 }
 
-replace src/os/linux.rt "$wrappers
+replace src/os/linux.u "$wrappers
 
 mod raw {${declarations#?}
 }${skipped:+

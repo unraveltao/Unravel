@@ -9,10 +9,10 @@ native-source check below exercises the migration to `.u`.
 
 ## Native source migration
 
-The shared command line, bootstrap entry point and full CLI use `.u`.
-The migration also covers the core and std preludes, their language hooks,
-intrinsics, core operations and the os modules under the existing `lib.rt`
-root. Bazel and the bootstrap generate `.u` for the assembly listings,
+Compiler and library modules under `src/` now use `.u`, including their test crates.
+Some links still point at original third-party files outside these trees.
+Legacy programs, fixtures and the external sources retain their original names.
+Bazel and the bootstrap generate `.u` for the assembly listings,
 logic hashes and compiler source hash.
 
 Migrate only one copy of each module. The loader rejects a `.u` file
@@ -33,9 +33,9 @@ bash rattle/bootstrap/native-check.sh
 Set `ANTT` to select another trusted AnTT binary. Use a Linux filesystem
 for `TMPDIR` with room for the snapshot and both builds. The script keeps
 the directory it prints, including the revision, crate list and both binaries.
-It uses GNU tar to convert tracked `.rt` paths under `src/` and their symlink
-targets in an isolated archive of HEAD. To test a different revision or Git
-tree, pass its ID as the last argument. Edits outside the chosen tree are
+It checks the exact archived paths of HEAD and fails on any remaining
+`.rt` entry under compiler or library `src/` directories. To test a different
+revision or Git tree, pass its ID as the last argument. Edits outside the chosen tree are
 excluded. The check requires every crate root in the snapshot to use `.u`,
 including generated roots. It never renames files in your checkout.
 
@@ -73,6 +73,11 @@ The new executable stays in the printed workspace at `rattle/build/unravel`.
 The script runs a Hello World smoke test with the snapshot's native library
 sources and `--unproved`. For the release comparison, use the source
 bootstrap below. Neither native check replaces the installed compiler.
+
+Keep the optimized compiler for the editor. A baseline development build
+can exceed the 15-second limit for live diagnostics, especially on a cold
+standard library build. The editor also accepts an older pinned toolchain
+whose library roots still use `.rt`.
 
 ### Development build check (2026-12-23)
 

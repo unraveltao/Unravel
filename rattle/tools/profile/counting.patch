@@ -9,10 +9,10 @@ index 063e70ab4..56fbbc214 100644
          "//compiler/backend/codegen/optimizing/passes:o3_passes",
 +        "//compiler/backend/codegen/optimizing/x86/assemble:x64_assemble",
          "//compiler/backend/codegen/optimizing/x86/layout:x64_layout",
-diff --git a/compiler/backend/codegen/optimizing/pipeline/src/lib.rt b/compiler/backend/codegen/optimizing/pipeline/src/lib.rt
+diff --git a/compiler/backend/codegen/optimizing/pipeline/src/lib.u b/compiler/backend/codegen/optimizing/pipeline/src/lib.u
 index bd07cb228..59c61366c 100644
---- a/compiler/backend/codegen/optimizing/pipeline/src/lib.rt
-+++ b/compiler/backend/codegen/optimizing/pipeline/src/lib.rt
+--- a/compiler/backend/codegen/optimizing/pipeline/src/lib.u
++++ b/compiler/backend/codegen/optimizing/pipeline/src/lib.u
 @@ -68,2 +68,6 @@ where
      tables.emitter.layout.take_counts(&counts);
 +    tables.emitter.places.shape = o3_passes::counts::shape(&tables.passes.back);
@@ -20,10 +20,10 @@ index bd07cb228..59c61366c 100644
 +    tables.emitter.places.marks[..marks.len()].copy_from_slice(&marks);
 +    tables.emitter.places.marked = tables.passes.back.selected.nblocks;
      let emitted = o3_emit::emit(
-diff --git a/compiler/backend/codegen/optimizing/x86/assemble/src/lib.rt b/compiler/backend/codegen/optimizing/x86/assemble/src/lib.rt
+diff --git a/compiler/backend/codegen/optimizing/x86/assemble/src/lib.u b/compiler/backend/codegen/optimizing/x86/assemble/src/lib.u
 index 26eaff1a1..d4b1217b8 100644
---- a/compiler/backend/codegen/optimizing/x86/assemble/src/lib.rt
-+++ b/compiler/backend/codegen/optimizing/x86/assemble/src/lib.rt
+--- a/compiler/backend/codegen/optimizing/x86/assemble/src/lib.u
++++ b/compiler/backend/codegen/optimizing/x86/assemble/src/lib.u
 @@ -101,2 +101,12 @@ fn item(p: &Places, item: &Item, short: bool, end: u32, bytes: &mut [u8], at: us
          Item::Here { label } => {
 +            // A long no-op names the block, or for the first one the shape. The link makes it a counter.
@@ -37,10 +37,10 @@ index 26eaff1a1..d4b1217b8 100644
 +                return Wrote::Until { end: at + 34 };
 +            }
              if distance(p, end, *label) != 0 {
-diff --git a/compiler/backend/codegen/optimizing/x86/assemble/src/places.rt b/compiler/backend/codegen/optimizing/x86/assemble/src/places.rt
+diff --git a/compiler/backend/codegen/optimizing/x86/assemble/src/places.u b/compiler/backend/codegen/optimizing/x86/assemble/src/places.u
 index 11aa6907f..236765c11 100644
---- a/compiler/backend/codegen/optimizing/x86/assemble/src/places.rt
-+++ b/compiler/backend/codegen/optimizing/x86/assemble/src/places.rt
+--- a/compiler/backend/codegen/optimizing/x86/assemble/src/places.u
++++ b/compiler/backend/codegen/optimizing/x86/assemble/src/places.u
 @@ -30,2 +30,5 @@ pub struct Places {
      pub len: u32,
 +    pub shape: u32,
@@ -55,20 +55,20 @@ index 11aa6907f..236765c11 100644
 +                _ => near_len(&code.items[k]) as u8,
 +            },
              short: false,
-diff --git a/compiler/backend/codegen/optimizing/x86/layout/src/jumps.rt b/compiler/backend/codegen/optimizing/x86/layout/src/jumps.rt
+diff --git a/compiler/backend/codegen/optimizing/x86/layout/src/jumps.u b/compiler/backend/codegen/optimizing/x86/layout/src/jumps.u
 index 333fe2fe1..429614e7d 100644
---- a/compiler/backend/codegen/optimizing/x86/layout/src/jumps.rt
-+++ b/compiler/backend/codegen/optimizing/x86/layout/src/jumps.rt
+--- a/compiler/backend/codegen/optimizing/x86/layout/src/jumps.u
++++ b/compiler/backend/codegen/optimizing/x86/layout/src/jumps.u
 @@ -223,3 +223,3 @@ fn body_and_copies(cx: &LayoutCx, block: Label, next: Link, out: &mut Code)
  {
 -    let (mut at, mut copies) = (block, duplication_depth(cx, block));
 +    let (mut at, mut copies) = (block, 0 * duplication_depth(cx, block));
      while let Some(to) = body(cx, at, next, out) {
-diff --git a/compiler/backend/link/src/counting.rt b/compiler/backend/link/src/counting.rt
+diff --git a/compiler/backend/link/src/counting.u b/compiler/backend/link/src/counting.u
 new file mode 100644
 index 000000000..3ff7d3ba5
 --- /dev/null
-+++ b/compiler/backend/link/src/counting.rt
++++ b/compiler/backend/link/src/counting.u
 @@ -0,0 +1,93 @@
 +//! Turns O3's marks into counters, in a program that has `base::counts`.
 +
@@ -163,10 +163,10 @@ index 000000000..3ff7d3ba5
 +    *blocks += count;
 +    Code::new(bytes, relocations)
 +}
-diff --git a/compiler/backend/link/src/lib.rt b/compiler/backend/link/src/lib.rt
+diff --git a/compiler/backend/link/src/lib.u b/compiler/backend/link/src/lib.u
 index 46accd84b..141454079 100644
---- a/compiler/backend/link/src/lib.rt
-+++ b/compiler/backend/link/src/lib.rt
+--- a/compiler/backend/link/src/lib.u
++++ b/compiler/backend/link/src/lib.u
 @@ -20,2 +20,3 @@ mod align;
  mod contents;
 +mod counting;
@@ -177,11 +177,11 @@ index 46accd84b..141454079 100644
 +        return write(&counted, &Layout::new_in(&counted, pool)?, pool);
 +    }
      let layout = Layout::new_in(objects, pool)?;
-diff --git a/compiler/base/src/counts.rt b/compiler/base/src/counts.rt
+diff --git a/compiler/base/src/counts.u b/compiler/base/src/counts.u
 new file mode 100644
 index 000000000..2b9272c55
 --- /dev/null
-+++ b/compiler/base/src/counts.rt
++++ b/compiler/base/src/counts.u
 @@ -0,0 +1,106 @@
 +//! How often each block ran. The link lays the counters out after `FIRST`, and writes `TABLE`.
 +
@@ -289,10 +289,10 @@ index 000000000..2b9272c55
 +    lines.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
 +    lines
 +}
-diff --git a/compiler/base/src/lib.rt b/compiler/base/src/lib.rt
+diff --git a/compiler/base/src/lib.u b/compiler/base/src/lib.u
 index da9cf2f62..d8dfd907d 100644
---- a/compiler/base/src/lib.rt
-+++ b/compiler/base/src/lib.rt
+--- a/compiler/base/src/lib.u
++++ b/compiler/base/src/lib.u
 @@ -8,2 +8,3 @@ mod buckets;
  pub mod checked;
 +pub mod counts;

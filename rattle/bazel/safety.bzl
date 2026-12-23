@@ -27,7 +27,7 @@ def _with_ghosts(name):
         cmd = "cp -RL %s/src $(RULEDIR)/safe && patch -s -p1 -d $(RULEDIR)/safe < $(location %s)" % (native.package_name(), patches[0]),
         tags = ["manual"],
     )
-    return {"root": "safe/src/lib.rt", "srcs": copies}
+    return {"root": "safe/src/lib.u", "srcs": copies}
 
 def _with_proof(rule, name, deps = [], **kwargs):
     rule(name = name, proved = False, deps = deps, **kwargs)

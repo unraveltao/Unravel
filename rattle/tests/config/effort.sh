@@ -7,7 +7,7 @@
 set -euo pipefail
 
 rattle=$(realpath -s "$RATTLE")
-core=$(realpath -s "$(dirname "$0")/../../library/core/src/lib.rt")
+core=$(realpath -s "$(dirname "$0")/../../library/core/src/lib.u")
 logic=(--logic-hashes "$(realpath -s "$LOGIC_HASHES")")
 work=$1
 shift

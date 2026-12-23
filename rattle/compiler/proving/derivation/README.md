@@ -202,7 +202,7 @@ These statements have no rule:
 
 Everything else that passes the borrow check has a derivation, found with no search. That is tested, and not proved. A starred postcondition can't mention the result's bytes.
 
-The crate doesn't panic. It first tests that the body's handles, names and items are there (`src/lookups.rt` finds each item once), and an ill-formed body is reported as a bug in the compiler.
+The crate doesn't panic. It first tests that the body's handles, names and items are there (`src/lookups.u` finds each item once), and an ill-formed body is reported as a bug in the compiler.
 
 A false goal usually means that the code is wrong, or that an invariant or a contract says too little. We know of these other causes:
 

@@ -20,7 +20,7 @@ Both leave a function that they can't compile to the baseline generator. `Config
 - **`apply` checks that runs fit** the proved crates and each other. So a whole program is one run, and crates that are optimized apart are several.
 - **The last step compares.** It works out the MIR that the executable has to be the code of, so hints, plans and object files needn't be trusted.
 
-O3 can also run a crate at a time (`src/steps.rt`). Each crate is rewritten, folded and compiled, and `executable_from` compares after the link. Its atomics stay, since a crate above it may start a thread.
+O3 can also run a crate at a time (`src/steps.u`). Each crate is rewritten, folded and compiled, and `executable_from` compares after the link. Its atomics stay, since a crate above it may start a thread.
 
 | Folder | What it has |
 |---|---|

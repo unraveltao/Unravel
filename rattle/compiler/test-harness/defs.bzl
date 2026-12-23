@@ -7,7 +7,7 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//bazel:rules.bzl", "rattle_binary", "rattle_library")
 
 def unit_tests(name, deps, cc_deps = None, **kwargs):
-    """Builds the library NAME, whose tests src/main.rt lists. NAME_test runs them."""
+    """Builds the library NAME, whose tests src/main.u or src/main.rt lists. NAME_test runs them."""
     rattle_library(name = name, deps = deps, **kwargs)
     rattle_binary(
         name = name + "_main",

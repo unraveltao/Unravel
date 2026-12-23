@@ -31,7 +31,7 @@ mkdir cases
 
 earlier=
 for crate in core os access heap global alloc std; do
-  echo "$crate $here/../../library/$crate/src/lib.rt$earlier"
+  echo "$crate $here/../../library/$crate/src/lib.u$earlier"
   earlier+=" $crate"
 done > crates
 echo "declared $here/helpers/declared/lib.rt std" >> crates

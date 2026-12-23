@@ -12,8 +12,8 @@ proving_step() {
 
 core=$(dirname "$0")/../../library/core
 step logic core "${logic[@]}"
-step interface core "$core/src/lib.rt"
-proving_step contracts core "$core/src/lib.rt" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
+step interface core "$core/src/lib.u"
+proving_step contracts core "$core/src/lib.u" $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
   $(find -L "$core/proofs" -path '*/proofs/Impls*.antt' -printf '--antt ../proofs/%P=%p\n')
 
 # Takes a crate's source, words that its errors have, how many there are, and its files of proofs.
@@ -214,7 +214,7 @@ refused '#[rust_path = "code"] extern "Rust" { type Guard: Sync; }' 'has to list
 echo '#[rust_path = "code"] extern "Rust" { type Foreign: Send + Sync; } pub struct Text(Foreign);
 struct Slot(Option<Foreign>); pub struct Empty(Slot); impl Empty { pub const fn new() -> Empty { Empty(Slot(None)) } }' > "$work/wraps.rt"
 on_core=(--interface "$work/core.interface" --codegen-interface "$work/core.codegen-interface")
-step codegen-interface core "$core/src/lib.rt"
+step codegen-interface core "$core/src/lib.u"
 step interface wraps "${on_core[@]}" "$work/wraps.rt"
 step codegen-interface wraps "${on_core[@]}" "$work/wraps.rt"
 proving_step contracts wraps "${on_core[@]}" --contracts "$work/core.contracts" "$work/wraps.rt"

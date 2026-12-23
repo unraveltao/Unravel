@@ -7,7 +7,7 @@ set -euo pipefail
 
 work=$1
 mkdir -p "$work"
-core=(--crate-name core --library-crates core "$(dirname "$0")/../../library/core/src/lib.rt")
+core=(--crate-name core --library-crates core "$(dirname "$0")/../../library/core/src/lib.u")
 "$RATTLE" interface "${core[@]}" --output "$work/core.rti" --codegen-output "$work/core.rtc"
 "$RATTLE" bodies "${core[@]}" --output "$work/core.rtb"
 

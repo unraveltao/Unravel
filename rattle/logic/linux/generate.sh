@@ -34,7 +34,7 @@ items host/src/Proofs.antt derived_shapes '\("' | sed -E '
   fill signatures/src/Shapes.antt
 
 items calls/src/Row.antt derived_routines '\("' | sed -E 's/ , /, /g; s/.*/    &,/' |
-  fill ../../compiler/backend/runtime/src/calls.rt
+  fill ../../compiler/backend/runtime/src/calls.u
 
 items calls/src/Row.antt derived_commands '\("' | sed -E '
   s/", ([0-9]+, )/", (\1[ /; s/ ∷ \[\]/ ])/; s/ ∷ /, /g; s/.*/  &,/' |

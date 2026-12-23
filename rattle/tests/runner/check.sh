@@ -41,7 +41,7 @@ run_tests() {
 
 lower=()
 for crate in core os access heap global alloc std; do
-  library . $crate "$here/../../library/$crate/src/lib.rt" "${lower[@]}"
+  library . $crate "$here/../../library/$crate/src/lib.u" "${lower[@]}"
   lower+=(--interface $crate.rti --codegen-interface $crate.rtc)
 done
 

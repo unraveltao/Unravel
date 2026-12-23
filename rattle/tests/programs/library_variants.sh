@@ -25,7 +25,7 @@ refuses() {
 }
 
 check_options() {
-    local option=core/src/option.rt result=core/src/result.rt
+    local option=core/src/option.u result=core/src/result.u
 
     edit $option 'Some(*value)' '{ let copy = *value; Some(copy) }'
     edit $option 'mem::replace(self, Some(value))' 'Some(value)'
@@ -35,15 +35,15 @@ check_options() {
     edit $option 'if keep(&value)' 'if !keep(&value)'
     edit $result $'drop(f);\n                false' $'drop(f);\n                true'
     edit $result 'Err(_error) => other' 'Err(error) => { mem::forget(error); other }'
-    edit core/src/ops.rt $'dropped it }\n    {\n        false' $'dropped it }\n    {\n        true'
-    edit core/src/mem.rt '!T::drops_nothing()' 'false'
+    edit core/src/ops.u $'dropped it }\n    {\n        false' $'dropped it }\n    {\n        true'
+    edit core/src/mem.u '!T::drops_nothing()' 'false'
     refuses core ops-Drop-drops_nothing mem-needs_drop \
         option-impl-Option-T-{replace,4-get_or_insert_with,4-and,4-or,4-filter} \
         result-impl-Result-T-E-{is_ok_and,is_err_and,2-or}
 }
 
 check_unchecked() {
-    local source=core/tests/unchecked/src/lib.rt
+    local source=core/tests/unchecked/src/lib.u
 
     edit $source 'index < items' 'index <= items'
     edit $source 'place < items' 'place <= items'
@@ -57,7 +57,7 @@ check_unchecked() {
 }
 
 check_keyed_cell() {
-    local source=core/tests/keyed_cell/src/lib.rt first='pub fn dropped'
+    local source=core/tests/keyed_cell/src/lib.u first='pub fn dropped'
     local loud='pub struct Loud; impl Drop for Loud { fn drop(&mut self) {} }'
 
     # Nothing limits what this value's drop does.
@@ -67,7 +67,7 @@ check_keyed_cell() {
 }
 
 check_slices() {
-    local ends=core/src/slice/ends.rt index=core/src/slice/index.rt
+    local ends=core/src/slice/ends.u index=core/src/slice/index.u
 
     edit $ends 'Some(&self[0])' 'Some(&self[self.len() - 1])'
     edit $ends 'self.split_at(last).0' 'self.split_at(last).1'
@@ -75,12 +75,12 @@ check_slices() {
     edit $ends 'index_mut(self, len - 1)' 'index_mut(self, 0)'
     edit $index $'Option<&\'a mut T> {\n        if self >= slice.len() {' $'Option<&\'a mut T> {\n        if self >= slice.len() { slice.reverse();'
     edit $index '  between(slice, if self.is_exhausted { end } else { self.start }, end)' '  between(slice, self.start, end)'
-    edit core/src/slice/back_chunks.rt 'if len < size { 0 } else { len - size }' 'if len < size { len } else { len - size }'
-    edit core/src/slice/back_chunks.rt 'if size == 0 { len } else { len % size }' 'if size == 0 { len } else { 0 }'
-    edit core/src/slice/iter.rt 'round_down(len - 1, self.size)' 'round_down(len, self.size)'
-    edit core/src/slice/parts.rt 'chunk_count(self.len, self.size)' 'self.len'
-    edit core/src/slice/ascii.rt 'self.split_at(start).1' 'self.split_at(start).0'
-    edit core/src/option/deref.rt 'Some(ToTarget::to_target(self.as_ref()?))' 'None'
+    edit core/src/slice/back_chunks.u 'if len < size { 0 } else { len - size }' 'if len < size { len } else { len - size }'
+    edit core/src/slice/back_chunks.u 'if size == 0 { len } else { len % size }' 'if size == 0 { len } else { 0 }'
+    edit core/src/slice/iter.u 'round_down(len - 1, self.size)' 'round_down(len, self.size)'
+    edit core/src/slice/parts.u 'chunk_count(self.len, self.size)' 'self.len'
+    edit core/src/slice/ascii.u 'self.split_at(start).1' 'self.split_at(start).0'
+    edit core/src/option/deref.u 'Some(ToTarget::to_target(self.as_ref()?))' 'None'
     refuses core \
         slice-back_chunks-{before_last,left_over} slice-ascii-impl-RefSlice-a-u8-trim_ascii_start-returns \
         slice-iter-impl-DoubleEndedIterator-for-Chunks-a-T-next_back \
@@ -91,7 +91,7 @@ check_slices() {
 }
 
 check_moves() {
-    local edit=core/src/slice/edit.rt iter=core/src/slice/iter.rt moves=core/src/slice/moves.rt parts=core/src/slice/parts.rt
+    local edit=core/src/slice/edit.u iter=core/src/slice/iter.u moves=core/src/slice/moves.u parts=core/src/slice/parts.u
 
     edit $edit 'if len > 0 {' 'if len > 1 {'
     edit $edit 'items[last] = value;' ''
@@ -102,8 +102,8 @@ check_moves() {
     edit $parts 'Some(patterns::split_last_mut(self))' 'Some(patterns::split_first_mut(self))'
     edit $parts 'split_at_most_mut(all, self.size)' 'split_at_most_mut(all, 1)'
     edit $iter 'self.rest = rest.split_at(1).1' 'self.rest = rest.split_at(size).1'
-    edit core/src/slice/search.rt 'near) = (1, if' 'near) = (2, if'
-    edit core/src/ops/bounds.rt 'if self.is_exhausted {' 'if false {'
+    edit core/src/slice/search.u 'near) = (1, if' 'near) = (2, if'
+    edit core/src/ops/bounds.u 'if self.is_exhausted {' 'if false {'
     refuses core \
         slice-edit-{impl-MutSlice-a-T-copy_from_slice,fill_each} \
         slice-moves-impl-MutSlice-a-T-{rotate_left,swap_each_with} \
@@ -115,20 +115,20 @@ check_moves() {
 check_iterators() {
     local iter=core/src/iter
 
-    edit $iter/counting.rt 'self.count -= 1;' ''
-    edit $iter/counting.rt 'replace(&mut self.count, 0)' 'self.count'
-    edit $iter/counting.rt 'after_next % step' 'after_next / step'
-    edit $iter/filtering.rt $'self.is_done = true;\n        None' 'None'
-    edit $iter/filtering.rt '*is_done || !(' '!('
-    edit $iter/joining.rt 'B::next(second)' 'None'
-    edit $iter/joining.rt 'return next_or_clear(back)' 'return None'
-    edit $iter/order.rt 'Some(None) => None' 'Some(None) => self.iter.next_back()'
-    edit $iter/sources.rt 'self.next = (' '('
-    edit $iter/iterator.rt 'wrapping_add(count, 1)' 'wrapping_add(count, 2)'
-    edit $iter/iterator.rt 'if !predicate(item)' 'if predicate(item)'
-    edit $iter/iterator.rt 'return Ordering::Greater' 'return Ordering::Less'
-    edit $iter/iterator.rt 'Ordering::Less | Ordering::Equal = Ord' 'Ordering::Less = Ord'
-    edit $iter/traits.rt 'so_far = function(so_far, item);' 'so_far = function(so_far, item); break;'
+    edit $iter/counting.u 'self.count -= 1;' ''
+    edit $iter/counting.u 'replace(&mut self.count, 0)' 'self.count'
+    edit $iter/counting.u 'after_next % step' 'after_next / step'
+    edit $iter/filtering.u $'self.is_done = true;\n        None' 'None'
+    edit $iter/filtering.u '*is_done || !(' '!('
+    edit $iter/joining.u 'B::next(second)' 'None'
+    edit $iter/joining.u 'return next_or_clear(back)' 'return None'
+    edit $iter/order.u 'Some(None) => None' 'Some(None) => self.iter.next_back()'
+    edit $iter/sources.u 'self.next = (' '('
+    edit $iter/iterator.u 'wrapping_add(count, 1)' 'wrapping_add(count, 2)'
+    edit $iter/iterator.u 'if !predicate(item)' 'if predicate(item)'
+    edit $iter/iterator.u 'return Ordering::Greater' 'return Ordering::Less'
+    edit $iter/iterator.u 'Ordering::Less | Ordering::Equal = Ord' 'Ordering::Less = Ord'
+    edit $iter/traits.u 'so_far = function(so_far, item);' 'so_far = function(so_far, item); break;'
     refuses core \
         iter-counting-impl-{Iterator-for-{Take,Skip}-I-next,StepBy-I-remaining} \
         iter-filtering-impl-Iterator-for-{Take,Skip}While-I-P-next \
@@ -139,7 +139,7 @@ check_iterators() {
 }
 
 check_dangling() {
-    local source=std/tests/dangling/src/main.rt first='fn one_element'
+    local source=std/tests/dangling/src/main.u first='fn one_element'
     local reads="Drop for Part<'a> { fn drop(&mut self) { println!(\"{self:?}\"); } } $first"
 
     edit $source "$first" "impl<'a> $reads"
@@ -150,7 +150,7 @@ check_dangling() {
 }
 
 check_exit_status() {
-    local source=std/tests/exit_status/src/main.rt
+    local source=std/tests/exit_status/src/main.u
 
     edit $source 'result ≡ 3 }' 'result ≡ 4 }'
     fails std/tests/exit_status 'claiming another status' main
@@ -160,33 +160,33 @@ check_exit_status() {
 }
 
 check_vectors() {
-    local editing=alloc/src/vec/editing.rt
+    local editing=alloc/src/vec/editing.u
 
     edit $editing '.last_mut().unwrap()' '.first_mut().unwrap()'
     edit $editing 'self.remove_at(index)' 'self.remove_at(0)'
     edit $editing 'self.replace(index, last)' 'let carried = self.replace(index, last); self.replace(index, carried)'
     edit $editing 'move_tail(self, start, &mut rest)' 'move_tail(self, len, &mut rest)'
     edit $editing 'move_tail(other, 0, self)' 'move_tail(self, 0, other)'
-    edit alloc/src/vec/removing.rt 'let is_kept = keep(gap.first());' 'let is_kept = !keep(gap.first());'
+    edit alloc/src/vec/removing.u 'let is_kept = keep(gap.first());' 'let is_kept = !keep(gap.first());'
     edit $editing 'self.push(make());' 'make(); self.push(make());'
-    edit alloc/src/vec.rt 'copy.extend_from_slice(elements);' ''
-    edit alloc/src/vec.rt '  from_array(array)' '  let mut it = from_array(array); it.deref_mut().reverse(); it'
-    edit alloc/src/vec/bounds.rt 'checked_index(self, index)' 'checked_index(self, usize::MAX)'
-    edit alloc/src/vec/bounds.rt 'checked_index_mut(self, index)' 'checked_index_mut(self, usize::MAX)'
-    edit alloc/src/vec/growing.rt 'checked_mul(N)' 'checked_sub(N)'
-    edit alloc/src/vec/replacing.rt 'extract_first(&mut self.gap, &mut self.is_chosen)' 'Some(extract_first(&mut self.gap, &mut self.is_chosen).unwrap())'
-    edit alloc/src/lang/rust.rt 'self.dedup_by(|later, earlier| T' 'self.first().unwrap(); self.dedup_by(|later, earlier| T'
-    edit alloc/src/vec/removing.rt 'T::eq(gap.first(), gap.last_kept())' 'T::eq(gap.first(), gap.first())'
-    edit alloc/src/vec/growing.rt 'extended_within(all, start, end)' 'extended_within(all, start - start, end)'
-    edit alloc/src/vec/drain.rt 'self.gap.drop_middle();' ''
-    edit alloc/src/vec/extending.rt 'elements.push(C::element_of(item))' 'elements.insert(0, C::element_of(item))'
-    edit alloc/src/vec/removing.rt '{ self.pop() } else { None }' '{ None } else { self.pop() }'
+    edit alloc/src/vec.u 'copy.extend_from_slice(elements);' ''
+    edit alloc/src/vec.u '  from_array(array)' '  let mut it = from_array(array); it.deref_mut().reverse(); it'
+    edit alloc/src/vec/bounds.u 'checked_index(self, index)' 'checked_index(self, usize::MAX)'
+    edit alloc/src/vec/bounds.u 'checked_index_mut(self, index)' 'checked_index_mut(self, usize::MAX)'
+    edit alloc/src/vec/growing.u 'checked_mul(N)' 'checked_sub(N)'
+    edit alloc/src/vec/replacing.u 'extract_first(&mut self.gap, &mut self.is_chosen)' 'Some(extract_first(&mut self.gap, &mut self.is_chosen).unwrap())'
+    edit alloc/src/lang/rust.u 'self.dedup_by(|later, earlier| T' 'self.first().unwrap(); self.dedup_by(|later, earlier| T'
+    edit alloc/src/vec/removing.u 'T::eq(gap.first(), gap.last_kept())' 'T::eq(gap.first(), gap.first())'
+    edit alloc/src/vec/growing.u 'extended_within(all, start, end)' 'extended_within(all, start - start, end)'
+    edit alloc/src/vec/drain.u 'self.gap.drop_middle();' ''
+    edit alloc/src/vec/extending.u 'elements.push(C::element_of(item))' 'elements.insert(0, C::element_of(item))'
+    edit alloc/src/vec/removing.u '{ self.pop() } else { None }' '{ None } else { self.pop() }'
     edit $editing 'additional <= capacity - len' 'additional <= capacity'
-    edit alloc/src/vec/growing.rt 'self.set_capacity(needed)' 'self.set_capacity(len)'
-    edit alloc/src/vec/copying.rt 'self.resize(len, value);' 'self.truncate(len);'
-    edit alloc/src/vec/growing.rt 'self.as_mut_slice(), index)' 'self.as_mut_slice(), 0)'
-    edit alloc/src/vec/raw_parts.rt '(*header).len = len' '(*header).len = 0'
-    edit alloc/src/vec/raw_parts.rt 'capacity, len }' 'capacity: len, len }'
+    edit alloc/src/vec/growing.u 'self.set_capacity(needed)' 'self.set_capacity(len)'
+    edit alloc/src/vec/copying.u 'self.resize(len, value);' 'self.truncate(len);'
+    edit alloc/src/vec/growing.u 'self.as_mut_slice(), index)' 'self.as_mut_slice(), 0)'
+    edit alloc/src/vec/raw_parts.u '(*header).len = len' '(*header).len = 0'
+    edit alloc/src/vec/raw_parts.u 'capacity, len }' 'capacity: len, len }'
     refuses alloc vec-impl-From-{a-T,T-N}-for-Vec-T-from \
         vec-raw_parts-impl-Vec-T-{A-set_len,from_raw_parts}-by_hand \
         vec-editing-impl-Vec-T-A-try_reserve vec-growing-impl-Vec-T-A-{insert_mut,try_reserve_exact} \
@@ -203,7 +203,7 @@ check_vectors() {
 
 # Two threads could then share a cell. The answer is adapted, so that only the missing `T: Sync` fails.
 check_sending() {
-    edit std/src/sync/arc.rt '<T: Send + Sync> Send for Arc' '<T: Send> Send for Arc'
+    edit std/src/sync/arc.u '<T: Send + Sync> Send for Arc' '<T: Send> Send for Arc'
     edit std/proofs/Concurrency/Threads.antt '(λ is_send is_sync. arc_owns is_send is_sync' '(λ is_send. arc_owns is_send (hlevel by_shape)'
     if build_crate std 2> "$work/errors"; then
         echo "std proves, and shouldn't"
@@ -217,22 +217,22 @@ check_sending() {
 }
 
 check_waits() {
-    edit std/src/sync/once_lock.rt $'        }\n        self.wait()' $'        }\n        self.get().unwrap()'
-    edit std/src/sync/once_lock.rt $'        result\n' $'        core::assert!(result.is_ok());\n        result\n'
-    edit std/src/thread/scoped/handle.rt 'joiner: Some(child)' 'joiner: None'
-    edit std/src/thread/orphans.rt 'let _ = cell.set(joiner);' 'cell.set(joiner).ok().unwrap();'
+    edit std/src/sync/once_lock.u $'        }\n        self.wait()' $'        }\n        self.get().unwrap()'
+    edit std/src/sync/once_lock.u $'        result\n' $'        core::assert!(result.is_ok());\n        result\n'
+    edit std/src/thread/scoped/handle.u 'joiner: Some(child)' 'joiner: None'
+    edit std/src/thread/orphans.u 'let _ = cell.set(joiner);' 'cell.set(joiner).ok().unwrap();'
     refuses std sync-once_lock-impl-OnceLock-T-{set,2-initialize} \
         thread-scoped-handle-impl-ScopedJoinHandle-env-T-started thread-orphans-impl-Held-T-release
 }
 
 check_strs() {
-    local ascii=core/src/char/ascii.rt search=core/src/str/search.rt
+    local ascii=core/src/char/ascii.u search=core/src/str/search.u
 
     edit $ascii "is_within(b'0', b'9', *self)" "is_within(b'0', b'8', *self)"
-    edit core/src/char.rt 'if radix > 10 {' 'if radix > 11 {'
-    edit core/src/str/index.rt 'Some(text.cut_at(self.start).1)' 'Some(text.cut_at(self.start).0)'
-    edit core/src/str/edges.rt 'found -= 1;' 'found = 0;'
-    edit core/src/str/pattern.rt 'len_if(first == *self, first)' 'len_if(first >= *self, first)'
+    edit core/src/char.u 'if radix > 10 {' 'if radix > 11 {'
+    edit core/src/str/index.u 'Some(text.cut_at(self.start).1)' 'Some(text.cut_at(self.start).0)'
+    edit core/src/str/edges.u 'found -= 1;' 'found = 0;'
+    edit core/src/str/pattern.u 'len_if(first == *self, first)' 'len_if(first >= *self, first)'
     edit $search '(&mut pattern, 0)?.before.len()' '(&mut pattern, 1)?.before.len()'
     edit $search 'Some(self.cut_back(pattern.suffix_len(self)?).0)' 'Some(self.cut(pattern.suffix_len(self)?).1)'
     edit $search 'self.trim_start().trim_end()' 'self.trim_start()'
@@ -242,25 +242,25 @@ check_strs() {
 }
 
 check_strings() {
-    local string=std/src/string.rt
+    local string=std/src/string.u
 
     edit $string 'replace_between(position, position, text)' 'replace_between(position, position, "")'
     edit $string 'replace_between(position, end, "")' 'replace_between(end, end, "")'
     edit $string 'owned.push_str(text);' ''
-    edit std/src/string/from_str.rt 'self.as_bytes(), count)' 'self.as_bytes(), count / 2)'
-    edit std/src/string/from_str.rt 'as_bytes().to_ascii_lowercase()' 'as_bytes().to_ascii_uppercase()'
-    edit std/src/string/drain.rt 'self.unread.end -= last.len_utf8();' 'last.len_utf8(); self.unread.end -= 1;'
-    edit std/src/string/splicing.rt 'if keep(character) {' "if keep('a') {"
-    edit std/src/shared.rt '$Pointer::new(BoxStr::from(text))' '$Pointer::new(BoxStr::from(""))'
-    edit std/src/borrow/cow.rt 'Cow::Borrowed(text.as_str())' 'Cow::Borrowed("")'
-    edit std/src/slice/copies.rt 'all.push(T::clone(element))' '{}'
-    edit std/src/slice/copies.rt 'all, self, count)' 'all, self, 1)'
-    edit std/src/ffi/os_string.rt 'S::as_ref(self)' 'RefOsStr::new("")'
-    edit std/src/path/buffer.rt 'PathBuf::from(S::as_ref(text))' 'PathBuf::new()'
-    edit std/src/path/buffer.rt 'removed, extension.as_ref().as_bytes()' 'removed, b""'
-    edit std/src/ffi/os_string.rt 'other.as_ref().bytes' 'self.bytes'
-    edit std/src/ffi/views.rt 'types.RootDir ↦ [ 47 ]' 'types.RootDir ↦ [ 46 ]'
-    edit std/src/env/strings.rt 'name.as_ref().bytes' 'b""'
+    edit std/src/string/from_str.u 'self.as_bytes(), count)' 'self.as_bytes(), count / 2)'
+    edit std/src/string/from_str.u 'as_bytes().to_ascii_lowercase()' 'as_bytes().to_ascii_uppercase()'
+    edit std/src/string/drain.u 'self.unread.end -= last.len_utf8();' 'last.len_utf8(); self.unread.end -= 1;'
+    edit std/src/string/splicing.u 'if keep(character) {' "if keep('a') {"
+    edit std/src/shared.u '$Pointer::new(BoxStr::from(text))' '$Pointer::new(BoxStr::from(""))'
+    edit std/src/borrow/cow.u 'Cow::Borrowed(text.as_str())' 'Cow::Borrowed("")'
+    edit std/src/slice/copies.u 'all.push(T::clone(element))' '{}'
+    edit std/src/slice/copies.u 'all, self, count)' 'all, self, 1)'
+    edit std/src/ffi/os_string.u 'S::as_ref(self)' 'RefOsStr::new("")'
+    edit std/src/path/buffer.u 'PathBuf::from(S::as_ref(text))' 'PathBuf::new()'
+    edit std/src/path/buffer.u 'removed, extension.as_ref().as_bytes()' 'removed, b""'
+    edit std/src/ffi/os_string.u 'other.as_ref().bytes' 'self.bytes'
+    edit std/src/ffi/views.u 'types.RootDir ↦ [ 47 ]' 'types.RootDir ↦ [ 46 ]'
+    edit std/src/env/strings.u 'name.as_ref().bytes' 'b""'
     refuses std slice-copies-impl-Repeat-for-a-T-repeat \
         ffi-os_string-impl-RefOsStr-a-2-eq_ignore_ascii_case ffi-views-impl-AsOsStr-for-Component-as_ref \
         env-strings-var_os ffi-os_string-impl-IntoOsStr-a-for-a-S-into_os_str path-buffer-impl-From-S-for-PathBuf-from \
@@ -275,27 +275,27 @@ check_strings() {
 check_integers() {
     local unsigned=core/src/num/unsigned signed=core/src/num/signed
 
-    edit $unsigned/arithmetic.rt 'intrinsics::saturating_add(self, other)' 'intrinsics::saturating_sub(self, other)'
-    edit $unsigned/arithmetic.rt 'if other > !self { !0 } else { self + other }' 'if other > !self { 0 } else { self + other }'
-    edit $unsigned/arithmetic.rt 'let Some(value) = self.checked_sub(other)' 'let Some(value) = Some(self.saturating_sub(other))'
-    edit $unsigned/arithmetic.rt 'if other > !self { None }' 'if other > !self || $width != $least && self > !0 / 2 { None }'
-    edit $unsigned/dividing.rt 'if quotient * other == self { quotient } else { quotient + 1 }' 'quotient'
-    edit $unsigned/dividing.rt '(self.rem_euclid(other), false)' '(if other == 0 { self } else { self.left_over(other) }, false)'
-    edit $unsigned/carrying.rt 'sum < self || total < sum' 'sum < self'
-    edit $unsigned/carrying.rt 'intrinsics::carrying_add(self, other, carry)' 'intrinsics::carrying_add(self, other, false)'
-    edit $unsigned/mixed.rt '(wrapped, (wrapped < self) != (other < 0))' '(wrapped, wrapped < self)'
-    edit $unsigned/powers.rt $'Some(exponent)\n' $'Some(0)\n'
-    edit $unsigned/shifts.rt 'if amount < bits { self >> amount } else { 0 }' 'if amount < bits { self >> amount } else { self }'
-    edit $signed/arithmetic.rt '(wrapped, (wrapped > self) != (other < 0))' '(wrapped, wrapped > self)'
-    edit $signed/arithmetic.rt $'intrinsics::overflowing_sub(self, other)\n' $'(intrinsics::wrapping_sub(self, other), false)\n'
-    edit $signed/dividing.rt 'let Some(value) = self.checked_rem(other)' 'let Some(value) = Some(self.wrapping_rem(other))'
-    edit $signed/dividing.rt 'quotient - 1' 'quotient'
-    edit $signed/powers.rt 'intrinsics::wrapping_sub(0, size)' 'size'
-    edit $signed/shifts.rt 'let Some(value) = self.checked_shl(amount)' 'let Some(value) = Some(self.unbounded_shl(amount))'
-    edit $signed/signs.rt 'else if self == 0 { 0 }' 'else if self == 1 { 0 }'
-    edit core/src/num/nonzero/unsigned.rt 'self.get().ilog2()' 'self.get().trailing_zeros()'
-    edit core/src/num/nonzero/signed.rt 'self.get().leading_zeros()' 'self.get().trailing_zeros()'
-    edit core/src/num/float_parts.rt 'self.to_bits().to_be_bytes()' 'self.to_bits().to_le_bytes()'
+    edit $unsigned/arithmetic.u 'intrinsics::saturating_add(self, other)' 'intrinsics::saturating_sub(self, other)'
+    edit $unsigned/arithmetic.u 'if other > !self { !0 } else { self + other }' 'if other > !self { 0 } else { self + other }'
+    edit $unsigned/arithmetic.u 'let Some(value) = self.checked_sub(other)' 'let Some(value) = Some(self.saturating_sub(other))'
+    edit $unsigned/arithmetic.u 'if other > !self { None }' 'if other > !self || $width != $least && self > !0 / 2 { None }'
+    edit $unsigned/dividing.u 'if quotient * other == self { quotient } else { quotient + 1 }' 'quotient'
+    edit $unsigned/dividing.u '(self.rem_euclid(other), false)' '(if other == 0 { self } else { self.left_over(other) }, false)'
+    edit $unsigned/carrying.u 'sum < self || total < sum' 'sum < self'
+    edit $unsigned/carrying.u 'intrinsics::carrying_add(self, other, carry)' 'intrinsics::carrying_add(self, other, false)'
+    edit $unsigned/mixed.u '(wrapped, (wrapped < self) != (other < 0))' '(wrapped, wrapped < self)'
+    edit $unsigned/powers.u $'Some(exponent)\n' $'Some(0)\n'
+    edit $unsigned/shifts.u 'if amount < bits { self >> amount } else { 0 }' 'if amount < bits { self >> amount } else { self }'
+    edit $signed/arithmetic.u '(wrapped, (wrapped > self) != (other < 0))' '(wrapped, wrapped > self)'
+    edit $signed/arithmetic.u $'intrinsics::overflowing_sub(self, other)\n' $'(intrinsics::wrapping_sub(self, other), false)\n'
+    edit $signed/dividing.u 'let Some(value) = self.checked_rem(other)' 'let Some(value) = Some(self.wrapping_rem(other))'
+    edit $signed/dividing.u 'quotient - 1' 'quotient'
+    edit $signed/powers.u 'intrinsics::wrapping_sub(0, size)' 'size'
+    edit $signed/shifts.u 'let Some(value) = self.checked_shl(amount)' 'let Some(value) = Some(self.unbounded_shl(amount))'
+    edit $signed/signs.u 'else if self == 0 { 0 }' 'else if self == 1 { 0 }'
+    edit core/src/num/nonzero/unsigned.u 'self.get().ilog2()' 'self.get().trailing_zeros()'
+    edit core/src/num/nonzero/signed.u 'self.get().leading_zeros()' 'self.get().trailing_zeros()'
+    edit core/src/num/float_parts.u 'self.to_bits().to_be_bytes()' 'self.to_bits().to_le_bytes()'
     local names=(num-unsigned-arithmetic-impl-usize-checked_add num-float_parts-impl-f{32,64}-to_be_bytes) it
     for it in 8 16 32 64 128 size; do
         names+=(
@@ -315,19 +315,19 @@ check_integers() {
 check_elementary() {
     local folder=core/src/num/elementary
 
-    edit $folder/exp.rt '0.001388888888888889, middle' '0.001388888888888891, middle'
-    edit $folder/exp.rt $'self < 0.0 {\n            -1.0' $'self < 0.0 {\n            1.0'
-    edit $folder/log.rt 'ln_with_root(x, -1.0)' 'ln_with_root(x, 1.0)'
-    edit $folder/log.rt '(self.ln()) / rounding_cast(base.ln())' '(base.ln()) / rounding_cast(self.ln())'
-    edit $folder/arc.rt 'new(self.abs()), MaybeNan::new(other.abs())' 'new(other.abs()), MaybeNan::new(self.abs())'
-    edit $folder/quarter_turns.rt '0x5603_3046_fc7b_6bab' '0x5603_3046_fc7b_6baa'
-    edit $folder/trig.rt 'signed_sine(split(size), self)' 'signed_sine(split(size), size)'
-    edit $folder/narrow.rt '(nearest(sine), nearest(cosine))' '(nearest(cosine), nearest(cosine))'
-    edit $folder/tables/narrow_log.rt '1.3303871434361647e154' '1.330387143436165e154'
-    edit $folder/nearest/refined/search.rt 'bits % 2 == 1' 'bits % 2 == 0'
-    edit $folder/lanes/exp.rt 'r + offset' 'rough + offset'
-    edit $folder/faithful/trig.rt 'excess + gained' 'excess - gained'
-    edit $folder/lanes/pairs.rt '6.55e-11' '6.55e-12'
+    edit $folder/exp.u '0.001388888888888889, middle' '0.001388888888888891, middle'
+    edit $folder/exp.u $'self < 0.0 {\n            -1.0' $'self < 0.0 {\n            1.0'
+    edit $folder/log.u 'ln_with_root(x, -1.0)' 'ln_with_root(x, 1.0)'
+    edit $folder/log.u '(self.ln()) / rounding_cast(base.ln())' '(base.ln()) / rounding_cast(self.ln())'
+    edit $folder/arc.u 'new(self.abs()), MaybeNan::new(other.abs())' 'new(other.abs()), MaybeNan::new(self.abs())'
+    edit $folder/quarter_turns.u '0x5603_3046_fc7b_6bab' '0x5603_3046_fc7b_6baa'
+    edit $folder/trig.u 'signed_sine(split(size), self)' 'signed_sine(split(size), size)'
+    edit $folder/narrow.u '(nearest(sine), nearest(cosine))' '(nearest(cosine), nearest(cosine))'
+    edit $folder/tables/narrow_log.u '1.3303871434361647e154' '1.330387143436165e154'
+    edit $folder/nearest/refined/search.u 'bits % 2 == 1' 'bits % 2 == 0'
+    edit $folder/lanes/exp.u 'r + offset' 'rough + offset'
+    edit $folder/faithful/trig.u 'excess + gained' 'excess - gained'
+    edit $folder/lanes/pairs.u '6.55e-11' '6.55e-12'
     refuses core \
         num-elementary-{exp-evaluate,log-wide_acosh,quarter_turns-word,tables-narrow_log-mark,lanes-exp-exp}-returns \
         num-elementary-lanes-pairs-small_exp-returns \
@@ -339,50 +339,50 @@ check_elementary() {
 }
 
 check_raw_pointers() {
-    local casts=core/src/ptr/casts.rt
+    local casts=core/src/ptr/casts.u
 
     edit $casts 'self.addr() == 0' 'self.addr() == 1'
     edit $casts 'self as *' '0 as *'
-    edit core/src/ptr.rt 'self as *' '0 as *'
-    edit core/src/ptr.rt 'one.addr() == other.addr()' 'one.addr() <= other.addr()'
+    edit core/src/ptr.u 'self as *' '0 as *'
+    edit core/src/ptr.u 'one.addr() == other.addr()' 'one.addr() <= other.addr()'
     refuses core ptr-{eq,addr_eq} ptr-casts-impl-const-T-is_null ptr-impl-{const,mut}-T-cast-by_hand \
         ptr-casts-impl-{const-T-cast_mut,mut-T-cast_const}-by_hand
 }
 
 check_defaults() {
-    edit core/src/default.rt 'default_is!(false, false; bool)' 'default_is!(true, false; bool)'
-    edit core/src/default.rt 'default_is!(0.0, specs::Numbers::F64::zero; f64, MaybeNan<f64>)' 'default_is!(-0.0, specs::Numbers::F64::zero; f64, MaybeNan<f64>)'
-    edit core/src/mem.rt '  replace(place, T::default())' '  let old = replace(place, T::default()); replace(place, old)'
+    edit core/src/default.u 'default_is!(false, false; bool)' 'default_is!(true, false; bool)'
+    edit core/src/default.u 'default_is!(0.0, specs::Numbers::F64::zero; f64, MaybeNan<f64>)' 'default_is!(-0.0, specs::Numbers::F64::zero; f64, MaybeNan<f64>)'
+    edit core/src/mem.u '  replace(place, T::default())' '  let old = replace(place, T::default()); replace(place, old)'
     refuses core default-impl-Default-for-{bool,f64,MaybeNan-f64}-default mem-take
 }
 
 check_collections() {
-    local folder=std/src/collections boxed=alloc/src/boxed/slice.rt
+    local folder=std/src/collections boxed=alloc/src/boxed/slice.u
 
-    edit $folder/binary_heap.rt 'as_slice().first()' 'as_slice().last()'
-    edit $folder/hash_map/disjoint.rt 'other == slot' 'other >= slot'
-    edit std/src/slice/copies.rt 'checked_mul(count)' 'checked_sub(count)'
-    edit std/src/lang/rust/collections/binary_heap.rt 'self.0.pop()?' 'self.0.pop().unwrap()'
-    edit std/src/lang/rust/queues.rt 'T::partial_cmp(one, another)?' 'T::partial_cmp(one, another).unwrap()'
+    edit $folder/binary_heap.u 'as_slice().first()' 'as_slice().last()'
+    edit $folder/hash_map/disjoint.u 'other == slot' 'other >= slot'
+    edit std/src/slice/copies.u 'checked_mul(count)' 'checked_sub(count)'
+    edit std/src/lang/rust/collections/binary_heap.u 'self.0.pop()?' 'self.0.pop().unwrap()'
+    edit std/src/lang/rust/queues.u 'T::partial_cmp(one, another)?' 'T::partial_cmp(one, another).unwrap()'
 
     # Each gives or keeps a key other than the stored one.
-    edit $folder/btree_map/methods.rt 'self.get_by(Query(key))' 'Some((self.first_key_value()?.0, self.get_by(Query(key))?.1))'
-    edit $folder/btree_set/methods.rt 'Some(self.map.get_key_value(key)?.0)' 'self.map.get_key_value(key)?; self.first()'
-    edit $folder/btree_set/methods.rt 'Some(self.map.remove_entry(key)?.0)' 'self.map.remove_entry(key)?; self.pop_first()'
-    edit $folder/btree_set/methods.rt 'ByOrd)' 'ByOrd).and(None)'
-    edit $folder/hash_map/map.rt 'self.0.raw.get_key_value(key, &self.0.hasher)' 'Some((self.keys().next()?, self.get(key)?))'
-    edit $folder/hash_map/entry.rt '&self.map.raw.used(self.slot).0' 'super::Keys(self.map.raw.iter()).next().unwrap_or(&self.map.raw.used(self.slot).0)'
-    edit $folder/hash_set.rt 'Some(self.map.get_key_value(key)?.0)' 'self.map.get_key_value(key)?; self.iter().next()'
-    edit $folder/hash_set.rt 'self.map.insert(key, ()).is_none()' 'let was = self.remove(&key); self.map.insert(key, ()); !was'
-    edit $folder/hash_set/methods.rt 'Some(self.map.remove_entry(key)?.0)' 'self.contains(key); None'
-    edit $folder/hash_set/methods.rt 'self.map.0.replace_key(key)' 'self.insert(key); None'
-    edit $folder/hash_map/sifting.rt 'if !keep(key, value) {' 'if keep(key, value) {'
-    edit $folder/hash_map/map.rt ' self.insert(key, value);' ' self.remove(&key); self.insert(key, value);'
-    edit $folder/hash_set.rt ' self.insert(key);' ' self.remove(&key); self.insert(key);'
-    edit $folder/hash_set.rt ' self.insert(*item);' ' self.remove(item); self.insert(*item);'
-    edit $folder/vec_deque/search.rt 'Ordering::Greater => high = middle' 'Ordering::Greater => high = low'
-    edit $folder/vec_deque/search.rt '{ Ordering::Less } else { Ordering::Greater }' '{ Ordering::Greater } else { Ordering::Less }'
-    edit $folder/vec_deque.rt 'if test(self.front_mut()?)' 'if test(self.front_mut().unwrap())'
+    edit $folder/btree_map/methods.u 'self.get_by(Query(key))' 'Some((self.first_key_value()?.0, self.get_by(Query(key))?.1))'
+    edit $folder/btree_set/methods.u 'Some(self.map.get_key_value(key)?.0)' 'self.map.get_key_value(key)?; self.first()'
+    edit $folder/btree_set/methods.u 'Some(self.map.remove_entry(key)?.0)' 'self.map.remove_entry(key)?; self.pop_first()'
+    edit $folder/btree_set/methods.u 'ByOrd)' 'ByOrd).and(None)'
+    edit $folder/hash_map/map.u 'self.0.raw.get_key_value(key, &self.0.hasher)' 'Some((self.keys().next()?, self.get(key)?))'
+    edit $folder/hash_map/entry.u '&self.map.raw.used(self.slot).0' 'super::Keys(self.map.raw.iter()).next().unwrap_or(&self.map.raw.used(self.slot).0)'
+    edit $folder/hash_set.u 'Some(self.map.get_key_value(key)?.0)' 'self.map.get_key_value(key)?; self.iter().next()'
+    edit $folder/hash_set.u 'self.map.insert(key, ()).is_none()' 'let was = self.remove(&key); self.map.insert(key, ()); !was'
+    edit $folder/hash_set/methods.u 'Some(self.map.remove_entry(key)?.0)' 'self.contains(key); None'
+    edit $folder/hash_set/methods.u 'self.map.0.replace_key(key)' 'self.insert(key); None'
+    edit $folder/hash_map/sifting.u 'if !keep(key, value) {' 'if keep(key, value) {'
+    edit $folder/hash_map/map.u ' self.insert(key, value);' ' self.remove(&key); self.insert(key, value);'
+    edit $folder/hash_set.u ' self.insert(key);' ' self.remove(&key); self.insert(key);'
+    edit $folder/hash_set.u ' self.insert(*item);' ' self.remove(item); self.insert(*item);'
+    edit $folder/vec_deque/search.u 'Ordering::Greater => high = middle' 'Ordering::Greater => high = low'
+    edit $folder/vec_deque/search.u '{ Ordering::Less } else { Ordering::Greater }' '{ Ordering::Greater } else { Ordering::Less }'
+    edit $folder/vec_deque.u 'if test(self.front_mut()?)' 'if test(self.front_mut().unwrap())'
     refuses std collections-binary_heap-impl-BinaryHeap-T-{peek,peek-returns-clause-greatest} \
         collections-vec_deque-search-impl-VecDeque-T-{binary_search_by-loop-low-preserved,partition_point-closure-1-FnMut-call_mut} \
         collections-vec_deque-impl-VecDeque-T-pop_front_if \
@@ -408,39 +408,39 @@ check_collections() {
 check_refusals() {
     local folder=std/src/collections
 
-    edit $folder/btree_map/fallible.rt 'self.children.pop();' ''
-    edit $folder/btree_map/fallible.rt 'return Err((key, value, Some(gap)));' 'return Ok(None);'
-    edit $folder/btree_map/room.rt $'!has_room {\n        return false;' $'!has_room {\n        out_of_memory();'
-    edit $folder/btree_map/row.rt 'block.free(0, capacity as usize);' 'block.free(0, capacity as usize); self.len = kept as u16;'
-    edit $folder/btree_set.rt 'return Ok(old.is_none())' 'return Ok(old.is_some())'
+    edit $folder/btree_map/fallible.u 'self.children.pop();' ''
+    edit $folder/btree_map/fallible.u 'return Err((key, value, Some(gap)));' 'return Ok(None);'
+    edit $folder/btree_map/room.u $'!has_room {\n        return false;' $'!has_room {\n        out_of_memory();'
+    edit $folder/btree_map/row.u 'block.free(0, capacity as usize);' 'block.free(0, capacity as usize); self.len = kept as u16;'
+    edit $folder/btree_set.u 'return Ok(old.is_none())' 'return Ok(old.is_some())'
     refuses std collections-btree_map-fallible-impl-Node-K-V-2-try_split_child-returns-else-try_split-clause-stays \
         collections-btree_map-fallible-impl-RawMap-K-V-put_in_leaf collections-btree_map-room-relocate \
         collections-btree_map-row-impl-Row-K-V-2-try_split collections-btree_set-impl-BTreeSet-K-3-try_put
 }
 
 check_operators() {
-    local ops=core/src/ops time=core/src/time.rt
+    local ops=core/src/ops time=core/src/time.u
 
-    edit $ops/range.rt 'self.start <= *item && *item < self.end' 'self.start <= *item && *item <= self.end'
-    edit $ops/range.rt '!self.is_exhausted && ' ''
-    edit $ops/bounds.rt 'Excluded(start) => *start < *item' 'Excluded(start) => *start <= *item'
-    edit core/src/cmp.rt 'Self::cmp(&least, &greatest).is_gt()' '!Self::cmp(&least, &greatest).is_lt()'
-    edit core/src/cmp.rt '!self.is_gt()' 'self.is_lt()'
-    edit core/src/cmp/extremes.rt 'is_gt() { second } else { first }' 'is_ge() { second } else { first }'
-    edit core/src/cmp/extremes.rt 'is_lt() { first } else { second }' 'is_le() { first } else { second }'
-    edit core/src/array.rt 'let mut items = self.iter();' 'let mut items = self.iter(); items.next();'
-    edit core/src/future/sources.rt 'Ready(Some(value))' 'let _ = crate::slot::from_array([value]); Ready(None)'
-    edit core/src/num.rt 'self != self' 'self == self'
-    edit core/src/num/partial.rt 'self > greatest' 'self >= greatest'
-    edit core/src/convert/fallible.rt ' & $keeps_sign' ''
-    edit core/src/char/convert.rt 'u8::try_from(character as u32)' 'u8::try_from(character as u32 % 256)'
-    edit $ops/add.rt '(i8, bool) = overflowing_add(self, other)' '(i8, bool) = overflowing_add(self, self)'
-    edit $ops/neg.rt 'self == -0x80 {' 'self <= -0x7f {'
-    edit $ops/forwarded.rt '*self = Shl::shl(*self, other);' 'Shl::shl(*self, other);'
-    edit $ops/shl.rt 'if other >= 8 {' $'if self == 64 && other == 1 {\n            return 0;\n        }\n        if other >= 8 {'
+    edit $ops/range.u 'self.start <= *item && *item < self.end' 'self.start <= *item && *item <= self.end'
+    edit $ops/range.u '!self.is_exhausted && ' ''
+    edit $ops/bounds.u 'Excluded(start) => *start < *item' 'Excluded(start) => *start <= *item'
+    edit core/src/cmp.u 'Self::cmp(&least, &greatest).is_gt()' '!Self::cmp(&least, &greatest).is_lt()'
+    edit core/src/cmp.u '!self.is_gt()' 'self.is_lt()'
+    edit core/src/cmp/extremes.u 'is_gt() { second } else { first }' 'is_ge() { second } else { first }'
+    edit core/src/cmp/extremes.u 'is_lt() { first } else { second }' 'is_le() { first } else { second }'
+    edit core/src/array.u 'let mut items = self.iter();' 'let mut items = self.iter(); items.next();'
+    edit core/src/future/sources.u 'Ready(Some(value))' 'let _ = crate::slot::from_array([value]); Ready(None)'
+    edit core/src/num.u 'self != self' 'self == self'
+    edit core/src/num/partial.u 'self > greatest' 'self >= greatest'
+    edit core/src/convert/fallible.u ' & $keeps_sign' ''
+    edit core/src/char/convert.u 'u8::try_from(character as u32)' 'u8::try_from(character as u32 % 256)'
+    edit $ops/add.u '(i8, bool) = overflowing_add(self, other)' '(i8, bool) = overflowing_add(self, self)'
+    edit $ops/neg.u 'self == -0x80 {' 'self <= -0x7f {'
+    edit $ops/forwarded.u '*self = Shl::shl(*self, other);' 'Shl::shl(*self, other);'
+    edit $ops/shl.u 'if other >= 8 {' $'if self == 64 && other == 1 {\n            return 0;\n        }\n        if other >= 8 {'
     edit $time 'else if secs > 0' 'else if secs > 1'
     edit $time 'nanos: (rest / divisor) as u32' 'nanos: (rest / divisor / 2) as u32'
-    edit core/src/time/operators.rt '*self = self.sub(other);' '*self = self.saturating_add(other);'
+    edit core/src/time/operators.u '*self = self.sub(other);' '*self = self.saturating_add(other);'
     refuses core \
         ops-range-impl-{Range-T,RangeInclusive-T-2}-contains ops-bounds-RangeBounds-contains \
         cmp-impl-Ordering-is_le cmp-extremes-{min_by,max_by_key} array-impl-T-N-each_ref future-sources-ready \
@@ -462,10 +462,10 @@ check_operators() {
 check_system() {
     local time=std/src/time
 
-    edit $time/clock.rt 'from_le_bytes([i, j, k, l])' 'from_le_bytes([j, i, k, l])'
-    edit $time/clock.rt 'if answer != 0' 'if answer > 0'
-    edit $time/instant.rt 'Instant::now().duration_since(*self)' 'self.duration_since(Instant::now())'
-    edit $time/system.rt 'Reading::try_realtime()?.since(self.0)' 'self.0.since(Reading::try_realtime()?)'
+    edit $time/clock.u 'from_le_bytes([i, j, k, l])' 'from_le_bytes([j, i, k, l])'
+    edit $time/clock.u 'if answer != 0' 'if answer > 0'
+    edit $time/instant.u 'Instant::now().duration_since(*self)' 'self.duration_since(Instant::now())'
+    edit $time/system.u 'Reading::try_realtime()?.since(self.0)' 'self.0.since(Reading::try_realtime()?)'
     refuses std time-clock-impl-Reading-{decode,now-io-returns} time-instant-impl-Instant-elapsed-io-returns \
         time-system-impl-SystemTime-try_elapsed-io-returns
 }
@@ -473,28 +473,28 @@ check_system() {
 check_streams() {
     local io=std/src/io
 
-    edit $io/read.rt '*self = bytes.split_at(count).1;' ''
-    edit $io/read.rt 'rest = rest.split_at_mut(count).1' '{}'
-    edit $io/read.rt $'unwrap()),\n            Err(error) => error.unless_interrupted()?,' $'unwrap()),\n            Err(_) => {}'
-    edit $io/output.rt '*rest = bytes.split_at(count).1' '*rest = bytes.split_at(bytes.len()).1'
-    edit $io/output.rt 'if written < bytes.len()' 'if written > bytes.len()'
-    edit $io/buf_read.rt 'bytes.split_at(index + 1).0' 'bytes.split_at(index).0'
-    edit $io/buf_reader.rt 'SeekFrom::Current(offset - ahead)' 'position'
-    edit $io/buf_writer.rt 'keep_last(pending, left);' 'keep_last(pending, left - left);'
-    edit $io/cursor.rt 'self.pos = base - distance;' 'self.pos = distance;'
-    edit $io/adapters.rt 'self.is_first_done = true;' ''
-    edit $io/util.rt 'total = wide_sum(total, count);' 'total = wide_sum(total, 1);'
-    edit $io/output.rt 'self.error = Some(error);' 'let _lost = error;'
-    edit $io/to_end.rt 'bytes.len() - start' 'bytes.len() - start / 2'
-    edit $io/to_end.rt 'Err(errno) => return Err(errno)' 'Err(_) => return Ok(bytes.len() - start)'
-    edit std/src/fmt/formatter.rt 'self.is_at_line_start = character' $'if depth == 0 {\n            return Err(super::Error);\n        }\n        self.is_at_line_start = character'
-    edit std/src/fmt/formatter.rt 'unwrap_or(Radix::Decimal)' 'unwrap_or(Radix::Octal)'
-    edit std/src/fmt/formatter.rt 'self.write_any(prefix)?;' 'self.write_any(sign)?;'
-    edit std/src/fmt/quoted.rt $' & (byte != b\'"\')' ''
-    edit std/src/fmt/builders.rt '(false, false) => ", "' '(false, false) => ","'
-    edit std/src/fmt/derived.rt 'f.push_str(", ")' 'f.push_str(",")'
-    edit std/src/fmt.rt 'f.write_str("\\t")' 'f.write_str("\\n")'
-    edit std/src/net/socket.rt 'Instant::try_now()?;' 'Instant::now();'
+    edit $io/read.u '*self = bytes.split_at(count).1;' ''
+    edit $io/read.u 'rest = rest.split_at_mut(count).1' '{}'
+    edit $io/read.u $'unwrap()),\n            Err(error) => error.unless_interrupted()?,' $'unwrap()),\n            Err(_) => {}'
+    edit $io/output.u '*rest = bytes.split_at(count).1' '*rest = bytes.split_at(bytes.len()).1'
+    edit $io/output.u 'if written < bytes.len()' 'if written > bytes.len()'
+    edit $io/buf_read.u 'bytes.split_at(index + 1).0' 'bytes.split_at(index).0'
+    edit $io/buf_reader.u 'SeekFrom::Current(offset - ahead)' 'position'
+    edit $io/buf_writer.u 'keep_last(pending, left);' 'keep_last(pending, left - left);'
+    edit $io/cursor.u 'self.pos = base - distance;' 'self.pos = distance;'
+    edit $io/adapters.u 'self.is_first_done = true;' ''
+    edit $io/util.u 'total = wide_sum(total, count);' 'total = wide_sum(total, 1);'
+    edit $io/output.u 'self.error = Some(error);' 'let _lost = error;'
+    edit $io/to_end.u 'bytes.len() - start' 'bytes.len() - start / 2'
+    edit $io/to_end.u 'Err(errno) => return Err(errno)' 'Err(_) => return Ok(bytes.len() - start)'
+    edit std/src/fmt/formatter.u 'self.is_at_line_start = character' $'if depth == 0 {\n            return Err(super::Error);\n        }\n        self.is_at_line_start = character'
+    edit std/src/fmt/formatter.u 'unwrap_or(Radix::Decimal)' 'unwrap_or(Radix::Octal)'
+    edit std/src/fmt/formatter.u 'self.write_any(prefix)?;' 'self.write_any(sign)?;'
+    edit std/src/fmt/quoted.u $' & (byte != b\'"\')' ''
+    edit std/src/fmt/builders.u '(false, false) => ", "' '(false, false) => ","'
+    edit std/src/fmt/derived.u 'f.push_str(", ")' 'f.push_str(",")'
+    edit std/src/fmt.u 'f.write_str("\\t")' 'f.write_str("\\n")'
+    edit std/src/net/socket.u 'Instant::try_now()?;' 'Instant::now();'
     refuses std \
         io-read-{impl-Read-for-u8-read,fill_by_reading-loop-rest-preserved,append_rest-loop-reader-preserved} \
         io-output-{write_from-loop-rest-preserved,if_whole} \

@@ -21,7 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  bootstrap:
+  stage1:
+    outputs:
+      digest: ${{ steps.checkpoint.outputs.digest }}
+      artifact: ${{ steps.checkpoint.outputs.artifact }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -35,33 +38,7 @@ jobs:
           persist-credentials: false
       - name: Prepare build machine
         shell: bash
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = x86_64
-          grep -qw avx2 /proc/cpuinfo
-          nproc
-          free -h
-          df -h / /mnt
-          sudo mkdir -p /mnt/unravel-ci/src
-          sudo chown -R "$USER" /mnt/unravel-ci
-          available=$(df --output=avail -B1G /mnt | tail -1 | tr -d ' ')
-          swap_gib=$((available - 22))
-          if (( swap_gib > 24 )); then swap_gib=24; fi
-          if (( swap_gib < 16 )); then
-            echo "The runner has insufficient scratch storage for the source bootstrap and at least 16 GiB of swap." >&2
-            exit 1
-          fi
-          sudo fallocate -l "${swap_gib}G" /mnt/unravel-ci/swapfile
-          sudo chmod 600 /mnt/unravel-ci/swapfile
-          sudo mkswap /mnt/unravel-ci/swapfile
-          sudo swapon /mnt/unravel-ci/swapfile
-          free -h
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential musl-tools zstd
-          git archive "$GITHUB_SHA" | tar -xf - -C /mnt/unravel-ci/src
-          cd /mnt/unravel-ci/src/antt
-          rustup target add x86_64-unknown-linux-musl
-          rustc --version
+        run: bash .github/scripts/prepare-unravel.sh
       - name: Fetch reproducible upstream seed
         if: inputs.bootstrap_mode == 'seed'
         shell: bash
@@ -73,7 +50,8 @@ jobs:
           tar --zstd -xOf "$archive" rattle-3237c1496-x86_64-linux/rattle > /mnt/unravel-ci/upstream-seed
           echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /mnt/unravel-ci/upstream-seed" | sha256sum -c -
           chmod 755 /mnt/unravel-ci/upstream-seed
-      - name: Bootstrap Unravel
+      - name: Build the first compiler
+        id: checkpoint
         shell: bash
         run: |
           set -euo pipefail
@@ -83,7 +61,64 @@ jobs:
             seed) seed=(/mnt/unravel-ci/upstream-seed) ;;
             *) echo "Unknown bootstrap mode: $BOOTSTRAP_MODE" >&2; exit 2 ;;
           esac
-          ./bootstrap.sh "${seed[@]}" 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
+          ./bootstrap.sh --stage1-only "${seed[@]}" 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
+          echo "artifact=stage1-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          mkdir "$RUNNER_TEMP/first"
+          install -m755 build/stage1/bootstrap "$RUNNER_TEMP/first/bootstrap"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/first/revision"
+          cd "$RUNNER_TEMP/first"
+          sha256sum bootstrap revision > SHA256SUMS
+          echo "digest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Upload first compiler
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ steps.checkpoint.outputs.artifact }}
+          path: ${{ runner.temp }}/first/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload first compiler log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stage1-log-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bootstrap.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  bootstrap:
+    needs: stage1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      BOOTSTRAP_MODE: ${{ inputs.bootstrap_mode }}
+      JOBS: "3"
+      JOB_MEMORY: "4"
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare build machine
+        shell: bash
+        run: bash .github/scripts/prepare-unravel.sh
+      - name: Download first compiler from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ needs.stage1.outputs.artifact }}
+          path: ${{ runner.temp }}/first
+      - name: Check the first compiler and finish stages 2 through 5
+        env:
+          EXPECTED_DIGEST: ${{ needs.stage1.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/first"
+          [[ "$EXPECTED_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  SHA256SUMS\n' "$EXPECTED_DIGEST" | sha256sum -c -
+          sha256sum --strict -c SHA256SUMS
+          test "$(cat revision)" = "$GITHUB_SHA"
+          cd /mnt/unravel-ci/src/rattle
+          ./bootstrap.sh --from-stage1 "$RUNNER_TEMP/first/bootstrap" 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
           cmp build/stage4/rattle build/stage5/rattle
           cmp build/unravel build/rattle
       - name: Package compiler and proof checker
@@ -116,7 +151,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: bootstrap-log
+          name: bootstrap-log-${{ github.run_attempt }}
           path: ${{ runner.temp }}/bootstrap.log
           if-no-files-found: ignore
           retention-days: 14

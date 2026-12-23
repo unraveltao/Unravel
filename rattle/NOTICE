@@ -8,6 +8,8 @@ and notices are in the folder that its entry names.
 Ported or copied
 
 These files stay under their projects' licenses, and each says that we modified it.
+For Unravel, historical relative names ending in .rt in these credits may now refer to .u
+modules under compiler/ and library/. The original third-party attribution still applies.
 
 Most are those that "Compared side by side", below, lists as nearly a project's code or close to it. Each is
 kept whole with that project's license, though the part in question may be one short function. The library's
@@ -26,7 +28,7 @@ files beside them have our header, unless they are listed too.
 memchr 2.8.3 (https://github.com/BurntSushi/memchr)
 Unlicense or MIT. Copyright (c) 2015 Andrew Gallant. See library/core/src/third_party/memchr.
 - two_way.rt there is adapted from its src/arch/all/twoway.rs.
-- library/core/src/cmp/blocks.rt isn't a port, but has the outline of its search for a byte.
+- library/core/src/cmp/blocks.u isn't a port, but has the outline of its search for a byte.
 
 equivalent 1.0.3
 Apache-2.0 or MIT. See library/std/src/third_party/equivalent.
@@ -53,20 +55,20 @@ Apache-2.0. Copyright 2011 Google Inc. See examples/zlib/blocks/src/third_party/
 
 Rust's standard library (https://github.com/rust-lang/rust)
 MIT or Apache-2.0. Copyright (c) The Rust Project Contributors. See each folder below.
-- library/std/src/third_party/digits/decimal.rt is adapted from an earlier form of its
+- library/std/src/third_party/digits/decimal.u is adapted from an earlier form of its
   library/core/src/fmt/num.rs.
-- library/std/src/third_party/parker/token.rt is adapted from its
+- library/std/src/third_party/parker/token.u is adapted from its
   library/std/src/sys/sync/thread_parking/futex.rs.
-- library/core/src/third_party/bisection/loops.rt is adapted from its binary search, in
+- library/core/src/third_party/bisection/loops.u is adapted from its binary search, in
   library/core/src/slice/mod.rs.
 
 rustc (https://github.com/rust-lang/rust)
 MIT or Apache-2.0. Copyright (c) The Rust Project Contributors. See each folder below.
-- compiler/lower/order/src/third_party/field_order/sorting.rt is adapted from its ordering of fields, in
+- compiler/lower/order/src/third_party/field_order/sorting.u is adapted from its ordering of fields, in
   rustc_abi's layout.rs.
 - In compiler/backend/abi/layout/src/third_party/enum_layout, arrange.rt and plan.rt are adapted from its
   layout of enums, and niches.rt from its reservation of a niche, both in rustc_abi.
-- compiler/base/walk/src/third_party/delayed_set/seen.rt is adapted from its delayed set, in rustc_type_ir.
+- compiler/base/walk/src/third_party/delayed_set/seen.u is adapted from its delayed set, in rustc_type_ir.
 
 LLVM libc (https://libc.llvm.org), commit acfb7759cf64
 Apache-2.0 with LLVM's exceptions. See library/std/src/third_party/llvm_libc.
@@ -90,14 +92,14 @@ MIT or Apache-2.0. Copyright (c) The Rust Project Contributors. See third_party/
 - env, fs, io, net, os, path and process follow it too. That includes io::Error's cases, io::copy's first
   read, fs::copy's use of copy_file_range, metadata's use of statx, home_dir, and the parsing of IPv6
   addresses.
-- library/core/src/slice/sort follows its ipnsort and driftsort, and library/std/src/slice/cached_keys.rt
+- library/core/src/slice/sort follows its ipnsort and driftsort, and library/std/src/slice/cached_keys.u
   its sort by cached keys. The former do so by way of the earlier Rattle's sorts, some of which were written
   after reading its source at commit 76af58f665c5.
 - library/os/src/lock.u and lock/ follow its futex mutex.
 - In BTreeMap and BTreeSet, entries, `append`, the set operations, and the iterators' `last`, `min` and
   `max` follow its B-tree.
 - A float is shown with the digits that its Dragon4 chooses.
-- The earlier Rattle wrote some bodies from memory of it, that of library/core/src/hash/sip.rt among them. Thread
+- The earlier Rattle wrote some bodies from memory of it, that of library/core/src/hash/sip.u among them. Thread
   locals' list of destructors, a hash map's keys for each thread, what a map reserves for a size hint, and the
   B-tree's row of 11 follow it too. The sorts also have the shape of pdqsort, and by its comment their choice
   of a pivot is from Orson Peters's glidesort.
@@ -129,15 +131,15 @@ MIT or Apache-2.0. Copyright (c) The Rust Project Contributors. See third_party/
   compiler/backend/abi/tables/runtime/src/Layouts follow rustc 1.99's rules for enum tags and
   niches. Rules.antt also follows its code for reserving a niche branch for branch, and the steps of its layout
   of enums, as the ported files of abi/layout do.
-- compiler/syntax/expand/src/built_in/template.rt has the steps of its parser of format strings.
-- compiler/types/src/table/copies.rt follows its delayed map.
+- compiler/syntax/expand/src/built_in/template.u has the steps of its parser of format strings.
+- compiler/types/src/table/copies.u follows its delayed map.
 - compiler/backend/passes/quick-specialize gives each crate its own copies, as rustc does, and O3's minimum
   of floats has the shape of rustc's output.
 
 The Rust Programming Language (the book)
 MIT or Apache-2.0. Copyright (c) 2010 The Rust Project Developers. See third_party/rust-book.
 - A worker in tests/library/threads/dialect/channels.rs follows its thread pool's, and a trait in
-  compiler/proving/proof-terms/tests/examples/dyns/src/states.rt follows its State.
+  compiler/proving/proof-terms/tests/examples/dyns/src/states.u follows its State.
 - Two tests have the names of its Coin, and tests/library/pointers/rc.rt resembles its list with a shared tail.
 
 Polonius
@@ -156,7 +158,7 @@ third_party/llvm-libc.
 - In that folder, the three thresholds in passes/expand/src/switch/masks.rt and
   lowering/src/statement/dispatch.rt are LLVM's. The lowering of a switch resembles LLVM's. The mask of a
   table's holes in passes/expand/src/switch/guarded.rt, and emit's placement of a frame, follow LLVM's.
-- So do the clamp for signed saturation in compiler/backend/codegen/quick/src/scalars/composed.rt, three of
+- So do the clamp for signed saturation in compiler/backend/codegen/quick/src/scalars/composed.u, three of
   the backend's instruction sequences for floats, and two more in O3. One of codegen/quick's conversions
   between floats and 64-bit unsigned integers is LLVM's sequence.
 - O3 uses its ideas of lifetime markers, inductive range check elimination and correlated value propagation,
@@ -197,7 +199,7 @@ where COPYRIGHT gathers its files' own lines.
 
 fast-float2 0.2.4, by Ivan Smirnov and Alex Huszagh
 MIT or Apache-2.0. Copyright 2021 Ivan Smirnov. See third_party/fast-float2.
-- library/core/src/str/parse_float.rt and parse_float/ are adapted from the earlier Rattle's parser, whose
+- library/core/src/str/parse_float.u and parse_float/ are adapted from the earlier Rattle's parser, whose
   entry points follow that crate's.
 
 hashbrown 0.17.1 (https://github.com/rust-lang/hashbrown)
@@ -233,7 +235,7 @@ MIT. Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen. See third_party
 once_cell 1.21.4
 MIT or Apache-2.0. See third_party/once_cell.
 - An earlier form of compiler/base/memo was adapted from a port of its OnceBox.
-- LazyLock, in library/std/src/sync/lazy_lock.rt, has the two fields of its sync::Lazy, and its way of forcing.
+- LazyLock, in library/std/src/sync/lazy_lock.u, has the two fields of its sync::Lazy, and its way of forcing.
 - core's LazyCell follows its unsync::Lazy in the same way, and core's sync/set_once.rt has the states and
   steps of its cell.
 
@@ -284,28 +286,28 @@ See third_party/flate2, third_party/libdeflate, third_party/zlib and third_party
 
 bytemuck 1.25.2
 Zlib, Apache-2.0 or MIT. Copyright (c) 2019 Daniel "Lokathor" Gee. See third_party/bytemuck.
-- library/alloc/src/vec/zeroed.rt has its names Zeroable, zeroed and zeroed_vec.
+- library/alloc/src/vec/zeroed.u has its names Zeroable, zeroed and zeroed_vec.
 
 Other crates that the library and examples follow
 Each crate's license is in third_party, in the folder of its name.
 - atomic-wait 1.1.0 (BSD-2-Clause; Copyright (c) 2022, Mara Bos): the three functions' names in
-  library/std/src/sync/futex.rt.
+  library/std/src/sync/futex.u.
 - bumpalo 3.20.3 (MIT or Apache-2.0; Copyright (c) 2019 Nick Fitzgerald): the design and names of
   library/arena.
 - event-listener 5.4.2 (Apache-2.0 or MIT): Condvar's listen and Listener, and two tests that use them.
-- flume 0.12.0 (Apache-2.0 or MIT): the design of library/std/src/lang/rust/sync/mpsc/channel.rt.
-- itertools 0.14.0 (MIT or Apache-2.0): the alias and two bodies of library/core/src/iter/hints.rt.
+- flume 0.12.0 (Apache-2.0 or MIT): the design of library/std/src/lang/rust/sync/mpsc/channel.u.
+- itertools 0.14.0 (MIT or Apache-2.0): the alias and two bodies of library/core/src/iter/hints.u.
 - miniz_oxide 0.8.9 (MIT, Zlib or Apache-2.0; its holders are in its LICENSE) and image-webp 0.2.4 (MIT or
   Apache-2.0): the loop that limits codes' lengths in examples/zlib/blocks/src/lengths.rt.
 - regex-syntax 0.8.12 (MIT or Apache-2.0; Copyright (c) 2014 The Rust Project Developers): one arm of a match
-  in library/std/src/ffi/c_string.rt.
-- replace_with 0.1.8 (MIT or Apache-2.0): the function of that name in library/alloc/src/vec/gap.rt.
+  in library/std/src/ffi/c_string.u.
+- replace_with 0.1.8 (MIT or Apache-2.0): the function of that name in library/alloc/src/vec/gap.u.
 - scopeguard 1.2.0 (MIT or Apache-2.0; Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard
-  developers): the outline of library/std/src/guard.rt.
+  developers): the outline of library/std/src/guard.u.
 - wide 1.7.1 (Zlib, Apache-2.0 or MIT; Copyright (c) 2020 Daniel "Lokathor" Gee), after Agner Fog's vector
-  classes: the steps of the arcsine in library/core/src/num/elementary/lanes/estimates/angles.rt.
+  classes: the steps of the arcsine in library/core/src/num/elementary/lanes/estimates/angles.u.
 - wyhash 0.6.0 (MIT or Apache-2.0; Copyright (C) 2019-2025 Diego Barrios Romero): the loop, tail and short
-  reads of library/core/src/hash/fold.rt.
+  reads of library/core/src/hash/fold.u.
 
 Crates that some tests follow
 These tests keep a crate's headers, bounds or order of items, and some its names. Each crate's license is in
@@ -418,8 +420,8 @@ See third_party/rust.
   lang/rust/sync/mutex.rt, lang/rust/sync/mutex/object.rt, lang/rust/sync/rw_lock.rt,
   lang/rust/sync/rw_lock/object.rt, macros.rt, net/lookup.rt, net/show.rt, net/tcp.rt, net/udp.rt,
   object/cells.rt, process.rt, rt/expect.rt, sync/mutex.rt, sync/mutex/condvar.rt, thread/current.rt.
-- Close: tests/errors/guesses.rt, library/core/src/third_party/memchr/two_way.rt,
-  compiler/cli/sparse/src/lib.rt, library/arena/src/lib.rt, library/core/specs/Numbers/F64/Methods.antt,
+- Close: tests/errors/guesses.rt, library/core/src/third_party/memchr/two_way.u,
+  compiler/cli/sparse/src/lib.u, library/arena/src/lib.u, library/core/specs/Numbers/F64/Methods.antt,
   library/core/specs/Traits/Iterator.antt, library/std/specs/System/Io/Buffers.antt; in library/alloc/src,
   alloc.rt, alloc/unproved.rt, vec/editing.rt, vec/growing.rt, vec/removing.rt, vec/unproved.rt; in
   library/core/src, alloc/layout.rt, cell/ref_cell.rt, hash.rt, hash/hasher.rt, hash/sip.rt, iter/collect.rt,
@@ -441,8 +443,8 @@ See third_party/rust.
   string/decoding.rt, string/splicing.rt, sync/arc.rt, sync/arc/adding.rt, sync/arc/weak.rt, sync/rw_lock.rt,
   vec.rt.
 - Follows: tests/language/rival_impls/errors/fallbacks.rt, many more files of core, alloc and std; and
-  PORTING.md, compiler/borrowck/tests/scopes.rt, compiler/lower/src/emitter/vectors.rt,
-  compiler/proving/proof-terms/src/certificate/known.rt, library/arena/src/local.rt,
+  PORTING.md, compiler/borrowck/tests/scopes.rt, compiler/lower/src/emitter/vectors.u,
+  compiler/proving/proof-terms/src/certificate/known.u, library/arena/src/local.u,
   logic/contracts/tests/src/Threads/Sync/FutexProtocol.antt, reference/src/Encoding/Vectors.antt; in
   library/os/src, lock.rt, lock/word.rt, thread_local.rt.
 
@@ -455,17 +457,17 @@ See third_party/rust.
 
 rustc, commit 76af58f665c5
 See third_party/rust.
-- Nearly its code: compiler/syntax/expand/src/docs.rt, compiler/types/src/table/copies.rt,
+- Nearly its code: compiler/syntax/expand/src/docs.u, compiler/types/src/table/copies.u,
   logic/semantics/language/src/Layout/Rules.antt; in compiler/backend/abi/tables/runtime/src,
   Layouts/Numbers.antt, Proofs/Shapes/Numbers.antt.
 - Close: compiler/backend/abi/layout/lemmas/Niches.antt,
   compiler/backend/abi/layout/specs/Internal/Variants.antt, compiler/borrowck/specs/Loans.antt,
   compiler/borrowck/tests/drops.rt, compiler/borrowck/tests/loans.rt, compiler/borrowck/tests/moves.rt,
   compiler/elaborate/tests/errors/guards.rt, compiler/elaborate/tests/errors/rows.rt,
-  compiler/interpreter/src/denotation/sha256.rt, compiler/syntax/lemmas/Grammar/Depth/Expressions.antt,
+  compiler/interpreter/src/denotation/sha256.u, compiler/syntax/lemmas/Grammar/Depth/Expressions.antt,
   compiler/syntax/lemmas/Grammar/Expressions.antt, compiler/syntax/specs/Grammar/Expressions.antt,
   compiler/syntax/specs/Internal/Productions/Expressions.antt, compiler/syntax/specs/Tokens.antt,
-  compiler/traits/src/check/constrained.rt, compiler/typeck/tests/cases/rejected.rt,
+  compiler/traits/src/check/constrained.u, compiler/typeck/tests/cases/rejected.rt,
   reference/src/Elaboration/Captures.antt, reference/src/Traits/Solving.antt, reference/src/Typing/Calls.antt,
   reference/src/Typing/Control.antt, reference/src/Typing/Expressions.antt, reference/src/Typing/Members.antt,
   reference/src/Typing/Rules.antt, reference/tests/verdicts/impls/copy_ref.rt,
@@ -492,17 +494,17 @@ See third_party/rust.
   semantics/language/src/Proofs/Usable/Arrangements.antt, semantics/language/src/Proofs/Usable/Cases.antt,
   semantics/language/src/Proofs/Usable/TagInFront.antt, semantics/language/src/Proofs/Usable/TagInNiche.antt,
   sep/src/Places/Plans.antt.
-- Nearly its code too: four lines of compiler/resolve/src/names/globs.rt, beside the rustc of
+- Nearly its code too: four lines of compiler/resolve/src/names/globs.u, beside the rustc of
   2026-02-27.
 - Follows: compiler/antt-facade/src/packed.rs, compiler/backend/abi/tables/model/src/Metadata.antt,
-  compiler/backend/abi/tables/src/stubs.rt, compiler/backend/bodies/src/bodies.rt,
+  compiler/backend/abi/tables/src/stubs.u, compiler/backend/bodies/src/bodies.u,
   compiler/backend/passes/quick-specialize/lemmas/Terms/Plain.antt, compiler/base/src, compiler/base/walk/src,
   compiler/body/specs/Syntax.antt, compiler/body/src, compiler/borrowck/specs/Moves.antt,
   compiler/borrowck/src, compiler/cli/src/messages.u, compiler/elaborate/src, compiler/engine/src,
-  compiler/engine/src/update.rt, compiler/interpreter/src, compiler/limits/src/lib.rt,
-  compiler/lower/order/src/simple.rt, compiler/lower/specs/BuiltIns.antt, compiler/mir/src,
-  compiler/pool/parallel/src/lib.rt, compiler/proving/descriptions/src/generics/lives.rt,
-  compiler/proving/goals/src/pointer_methods.rt, compiler/proving/proof-terms/src/flow/flags.rt,
+  compiler/engine/src/update.u, compiler/interpreter/src, compiler/limits/src/lib.u,
+  compiler/lower/order/src/simple.u, compiler/lower/specs/BuiltIns.antt, compiler/mir/src,
+  compiler/pool/parallel/src/lib.u, compiler/proving/descriptions/src/generics/lives.u,
+  compiler/proving/goals/src/pointer_methods.u, compiler/proving/proof-terms/src/flow/flags.u,
   compiler/resolve/src, compiler/syntax/expand/src, compiler/syntax/lemmas/Scan.antt,
   compiler/syntax/specs/Internal/Productions/Items.antt, compiler/syntax/specs/Internal/Tests.antt,
   compiler/syntax/specs/Operators.antt, compiler/syntax/src, compiler/traits/held/src, compiler/traits/src,
@@ -626,19 +628,19 @@ See third_party/rust-analyzer.
 Rust's compiler-builtins
 See third_party/compiler-builtins. It says that its steps for a wide divisor are adapted from a tip on
 CodeProject, and those from Hacker's Delight.
-- Close: compiler/backend/codegen/baseline/src/long/division.rt,
-  compiler/backend/codegen/optimizing/lowering/src/operator/long/division.rt,
-  compiler/backend/codegen/quick/src/scalars/long/division/programs.rt.
+- Close: compiler/backend/codegen/baseline/src/long/division.u,
+  compiler/backend/codegen/optimizing/lowering/src/operator/long/division.u,
+  compiler/backend/codegen/quick/src/scalars/long/division/programs.u.
 - Close too: in compiler/backend/codegen, baseline/refinement/specs/Internal/Long.antt,
   optimizing/passes/simplify/src/walk/divide/floats.rt, quick/specs/Internal/Operating/Halves/Division.antt.
-- Follows: compiler/backend/codegen/quick/src/scalars/long/floats/truncating.rt,
-  compiler/backend/codegen/quick/src/scalars/long/checked.rt, library/core/src/num/signed/arithmetic.rt; in
+- Follows: compiler/backend/codegen/quick/src/scalars/long/floats/truncating.u,
+  compiler/backend/codegen/quick/src/scalars/long/checked.u, library/core/src/num/signed/arithmetic.u; in
   compiler/backend/codegen/optimizing, lowering/src/operator/long/checked.rt,
   lowering/src/operator/long/whole.rt.
 
 Rust's libm
 MIT. See third_party/libm.
-- Close: library/core/specs/Numbers/Elementary/Models/Pairs.antt, library/core/src/num/remainder.rt; in
+- Close: library/core/specs/Numbers/Elementary/Models/Pairs.antt, library/core/src/num/remainder.u; in
   library/core/src/num/elementary, lanes/log.rt, lanes/pairs.rt.
 
 Other parts of rust-lang/rust: its tests, error index and tools, and pull request 136693
@@ -649,11 +651,11 @@ See third_party/rust.
   reference/tests/verdicts/traits/dyn_default_self.rt, reference/tests/verdicts/unbuilt/dyn_self_argument.rt,
   tests/dialect/elements/src/main.rt, tests/dialect/scopes/src/bodies.rs, tests/errors/bindings/names.rt,
   tests/errors/bodies.rt, tests/errors/dialect/reprs.rs.
-- Follows: compiler/borrowck/src/error.rt, compiler/borrowck/tests/blocks.rt,
+- Follows: compiler/borrowck/src/error.u, compiler/borrowck/tests/blocks.rt,
   compiler/borrowck/tests/drops.rt, compiler/borrowck/tests/threads.rt,
   compiler/elaborate/tests/errors/exhaustive.rt, compiler/elaborate/tests/errors/promoted.rt,
-  compiler/proving/statements/tests/cases/refused.rt, compiler/traits/tests/src/checking.rt,
-  library/core/src/str/utf8/automaton.rt, reference/tests/verdicts/impls/copy_drop.rt,
+  compiler/proving/statements/tests/cases/refused.rt, compiler/traits/tests/src/checking.u,
+  library/core/src/str/utf8/automaton.u, reference/tests/verdicts/impls/copy_drop.rt,
   reference/tests/verdicts/impls/may_dangle_safe.rt, reference/tests/verdicts/traits/mixed_cycle.rt,
   reference/tests/verdicts/typing/dyn_names_self.rt, reference/tests/verdicts/unbuilt/dyn_by_value.rt,
   tests/errors/endless_future.rt, tests/errors/impl_trait/captures.rt, tests/errors/impl_trait/headers.rt,
@@ -672,8 +674,8 @@ MIT or Apache-2.0. Copyright (c) 2010 The Rust Project Developers. See third_par
 
 The Rustonomicon
 MIT or Apache-2.0. Copyright (c) 2010 The Rust Project Developers. See third_party/nomicon.
-- Close: compiler/driver/tests/programs/samples/collections/src/list.rt, tests/programs/vec/vec/src/lib.rt.
-- Follows: compiler/driver/tests/programs/samples/host/src/sync.rt, tests/library/traits/boxed.rt.
+- Close: compiler/driver/tests/programs/samples/collections/src/list.u, tests/programs/vec/vec/src/lib.rt.
+- Follows: compiler/driver/tests/programs/samples/host/src/sync.u, tests/library/traits/boxed.rt.
 
 The Rust Compiler Development Guide
 MIT or Apache-2.0. See third_party/rustc-dev-guide.
@@ -691,20 +693,20 @@ MIT or Apache-2.0. See third_party/rust-blog.
 
 Abseil
 Apache-2.0. By The Abseil Authors. See third_party/abseil.
-- Close: library/core/src/str/parse/radix.rt.
-- Follows: library/core/src/char/ascii.rt; in library/std/src, collections/hash_map/growing.rt,
+- Close: library/core/src/str/parse/radix.u.
+- Follows: library/core/src/char/ascii.u; in library/std/src, collections/hash_map/growing.rt,
   collections/hash_table/growing.rt.
 
 Agda
 MIT. See third_party/agda.
-- Follows: compiler/proving/statements/src/scope/levels.rt.
+- Follows: compiler/proving/statements/src/scope/levels.u.
 
 allocator-api2 0.2.22
 MIT or Apache-2.0. See third_party/allocator-api2.
 - Nearly its code: in library/alloc/src, alloc/unproved.rt, vec/buffer.rt, vec/unproved.rt.
-- Close: library/core/src/alloc/allocator.rt, library/std/src/collections/vec_deque/capacity.rt; in
+- Close: library/core/src/alloc/allocator.u, library/std/src/collections/vec_deque/capacity.u; in
   library/alloc/src, alloc.rt, boxed.rt, vec.rt, vec/editing.rt, vec/shifting.rt.
-- Follows: library/std/src/vec.rt; in library/alloc/src, object/unproved.rt, vec/into_iter.rt,
+- Follows: library/std/src/vec.u; in library/alloc/src, object/unproved.rt, vec/into_iter.rt,
   vec/removing.rt.
 
 annotate-snippets 0.12.18
@@ -713,11 +715,11 @@ MIT or Apache-2.0. See third_party/annotate-snippets.
 
 Arm's optimized routines
 See third_party/arm-optimized-routines.
-- Nearly its code: library/core/src/num/elementary/log.rt.
+- Nearly its code: library/core/src/num/elementary/log.u.
 - Close: library/core/specs/Numbers/Elementary/Models/Exp.antt,
   library/core/specs/Numbers/Elementary/Models/Log.antt; in library/core/src/num/elementary, exp.rt,
   lanes/exp.rt, lanes/log.rt, narrow/exp.rt, nearest/estimate.rt.
-- Follows: compiler/backend/codegen/optimizing/passes/expand/src/moves.rt,
+- Follows: compiler/backend/codegen/optimizing/passes/expand/src/moves.u,
   library/core/specs/Numbers/Elementary/Models/ExpTable.antt,
   library/core/specs/Numbers/Elementary/Models/LogTable.antt, tools/float-constants/src/exponentials.rt,
   tools/float-constants/src/logarithms.rt; in library/core/src/num/elementary, faithful/exp.rt,
@@ -725,35 +727,35 @@ See third_party/arm-optimized-routines.
 
 atomic-take 1.1.0
 MIT. See third_party/atomic-take.
-- Follows: library/core/src/sync/take_once.rt.
+- Follows: library/core/src/sync/take_once.u.
 
 bincode 2.0.1
 MIT. See third_party/bincode.
-- Follows: compiler/encoding/src/compact.rt.
+- Follows: compiler/encoding/src/compact.u.
 
 Boost.Unordered
 BSL-1.0. See third_party/boost.
-- Close: library/std/src/collections/hash_table/probe.rt.
-- Follows: library/std/src/collections/hash_table.rt.
+- Close: library/std/src/collections/hash_table/probe.u.
+- Follows: library/std/src/collections/hash_table.u.
 
 bstr 1.14.0
 MIT or Apache-2.0. Copyright (c) 2018-2019 Andrew Gallant. See third_party/bstr.
-- Close: library/core/src/str/encodings.rt.
-- Follows: library/core/src/str/lines.rt.
+- Close: library/core/src/str/encodings.u.
+- Follows: library/core/src/str/lines.u.
 
 bumpalo
 See third_party/bumpalo.
-- Close: library/std/src/string/decoding.rt.
+- Close: library/std/src/string/decoding.u.
 - Follows: in library/arena/src, lib.rt, local.rt; in library/std/src, ffi/os_string.rt, string.rt,
   string/drain.rt, string/splicing.rt.
 
 cap-primitives 4.0.3
 Apache-2.0, with or without LLVM's exceptions, or MIT. See third_party/cap-primitives.
-- Follows: library/std/src/fs/status.rt.
+- Follows: library/std/src/fs/status.u.
 
 Comprehensive Rust
 Apache-2.0. Copyright 2023 Google LLC. See third_party/comprehensive-rust.
-- Close: compiler/proving/proof-terms/tests/examples/trees/search_tree/src/lib.rt,
+- Close: compiler/proving/proof-terms/tests/examples/trees/search_tree/src/lib.u,
   tests/first_programs/generic_search_tree/src/main.rt.
 
 CORE-MATH
@@ -778,18 +780,18 @@ See third_party/core-math.
 
 CPython 3.13.15
 PSF-2.0. Copyright Python Software Foundation. See third_party/cpython.
-- Follows: library/core/src/num/unsigned/roots.rt.
+- Follows: library/core/src/num/unsigned/roots.u.
 
 Cranelift
 See third_party/cranelift.
-- Close: compiler/backend/codegen/baseline/src/number/float.rt; in compiler/backend/codegen/optimizing,
+- Close: compiler/backend/codegen/baseline/src/number/float.u; in compiler/backend/codegen/optimizing,
   ir/mid_flow/src/loops.rt, lowering/lemmas/Moving/Lookups.antt, lowering/src/vector/lookups.rt,
   x86/select/specs/Views.antt, x86/select/src/choose.rt, x86/select/src/compare.rt,
   x86/theory/select/specs/Lemmas/Rules/Choose.antt, x86/theory/select/specs/Lemmas/Rules/FloatKit.antt; in
   compiler/backend/codegen/quick, lemmas/Readers/Values/Picking.antt, specs/Internal/Operating/Long.antt,
   src/emit/tables.rt, src/lanes.rt, src/lanes/picks.rt, src/lanes/products.rt, src/lanes/wide.rt.
-- Follows: compiler/backend/passes/optimize/src/numbering.rt, compiler/backend/x86/assembler/src/encode.rt,
-  compiler/backend/x86/support/src/lib.rt; in compiler/backend/codegen/baseline, src/call/slots.rt,
+- Follows: compiler/backend/passes/optimize/src/numbering.u, compiler/backend/x86/assembler/src/encode.u,
+  compiler/backend/x86/support/src/lib.u; in compiler/backend/codegen/baseline, src/call/slots.rt,
   src/intrinsic.rt, src/long.rt, src/number/integer.rt, src/statement/cases.rt; in
   compiler/backend/codegen/optimizing, ir/mid_flow/src/dom.rt, ir/mid_flow/src/graph.rt,
   lowering/src/intrinsic/atomic.rt, lowering/src/operator/cast.rt, lowering/src/operator/long/counts.rt,
@@ -808,12 +810,12 @@ See third_party/cranelift.
 
 crossbeam
 MIT or Apache-2.0. Copyright (c) 2019 The Crossbeam Project Developers. See third_party/crossbeam.
-- Close: library/std/src/lang/rust/sync/mpsc/errors.rt.
+- Close: library/std/src/lang/rust/sync/mpsc/errors.u.
 - Follows: in library/std/src, thread/scoped.rt, thread/scoped/deferred.rt.
 
 cxxbridge-macro 1.0.205
 MIT or Apache-2.0. See third_party/cxxbridge-macro.
-- Follows: compiler/backend/abi/ffi/foreign/src/shims.rt.
+- Follows: compiler/backend/abi/ffi/foreign/src/shims.u.
 
 datafrog 2.0.1
 MIT or Apache-2.0. See third_party/datafrog.
@@ -841,7 +843,7 @@ See third_party/ena.
 
 equivalent
 See library/std/src/third_party/equivalent.
-- Nearly its code: library/std/src/lang/rust/collections/queries.rt.
+- Nearly its code: library/std/src/lang/rust/collections/queries.u.
 
 fallible_collections 0.4.9
 MIT or Apache-2.0. See third_party/fallible_collections.
@@ -860,7 +862,7 @@ Apache-2.0, MIT or BSL-1.0. Copyright (c) 2021 The fast_float authors. See third
 
 fastdivide 0.4.2, a port of libdivide
 zlib-acknowledgement or MIT. Copyright (C) 2024-Present Paul Masurel. See third_party/fastdivide.
-- Close: compiler/backend/codegen/quick/src/fold/arithmetic.rt.
+- Close: compiler/backend/codegen/quick/src/fold/arithmetic.u.
 - Follows: in compiler/backend/codegen/optimizing, passes/simplify/src/walk/divide.rt,
   passes/simplify/src/walk/lanes/divided.rt.
 
@@ -872,7 +874,7 @@ MIT or Apache-2.0. By the image-rs Developers. See third_party/fdeflate.
 fdlibm
 See third_party/fdlibm for Sun's notices of 1993 and 2004.
 - Close: library/core/specs/Numbers/Elementary/Models/Pairs.antt,
-  library/core/src/num/elementary/lanes/pairs.rt.
+  library/core/src/num/elementary/lanes/pairs.u.
 - Follows: library/core/proofs/Numbers/Elementary/Proofs/Lanes/Ways.antt,
   library/core/proofs/Numbers/Elementary/Proofs/Ln/Reduce.antt,
   library/core/proofs/Numbers/Elementary/Proofs/Pairs/Log.antt; in library/core/src/num/elementary, arc.rt,
@@ -881,25 +883,25 @@ See third_party/fdlibm for Sun's notices of 1993 and 2004.
 
 flume
 See third_party/flume.
-- Close: library/std/src/lang/rust/sync/mpsc/errors.rt.
-- Follows: library/std/src/lang/rust/sync/mpsc/channel.rt.
+- Close: library/std/src/lang/rust/sync/mpsc/errors.u.
+- Follows: library/std/src/lang/rust/sync/mpsc/channel.u.
 
 foldhash
 See third_party/foldhash.
-- Follows: library/core/specs/Traits/Hash.antt, library/core/src/hash/fold.rt.
+- Follows: library/core/specs/Traits/Hash.antt, library/core/src/hash/fold.u.
 
 futures-lite
 See third_party/futures-lite.
-- Close: compiler/driver/tests/programs/samples/pipeline/library/src/lib.rt; in reference/tests/helpers,
+- Close: compiler/driver/tests/programs/samples/pipeline/library/src/lib.u; in reference/tests/helpers,
   base.rt, support.rt.
 
 futures-util
 See third_party/futures-util.
-- Close: compiler/proving/proof-terms/tests/examples/resources/pins/variants/src/lib.rt.
+- Close: compiler/proving/proof-terms/tests/examples/resources/pins/variants/src/lib.u.
 
 fxhash 0.2.1
 Apache-2.0 or MIT. Its crate has no license file.
-- Follows: library/core/src/any/spelling.rt, tools/frames/hooks/src/listing.rt; in
+- Follows: library/core/src/any/spelling.u, tools/frames/hooks/src/listing.rt; in
   compiler/proving/proof-terms/src, terms/digests.rt, terms/stated.rt.
 
 GHC
@@ -916,17 +918,17 @@ MIT or Apache-2.0. See third_party/gix-parallel.
 
 Go
 BSD-3-Clause. Copyright 2009 The Go Authors. See third_party/go.
-- Close: compiler/backend/codegen/optimizing/passes/simplify/src/walk/deciding/multiples.rt,
+- Close: compiler/backend/codegen/optimizing/passes/simplify/src/walk/deciding/multiples.u,
   library/core/specs/Numbers/Elementary/Models/QuarterTurns.antt,
-  library/core/src/num/elementary/quarter_turns.rt, library/alloc/src/vec/copying.rt,
-  library/core/src/str/print_float.rt.
-- Follows: compiler/backend/codegen/quick/src/fold/arithmetic.rt,
-  library/std/src/lang/rust/sync/mpsc/channel.rt; in compiler/backend/codegen/optimizing,
+  library/core/src/num/elementary/quarter_turns.u, library/alloc/src/vec/copying.u,
+  library/core/src/str/print_float.u.
+- Follows: compiler/backend/codegen/quick/src/fold/arithmetic.u,
+  library/std/src/lang/rust/sync/mpsc/channel.u; in compiler/backend/codegen/optimizing,
   passes/expand/src/moves.rt, passes/simplify/src/walk/arith/powers.rt.
 
 google/btree
 Apache-2.0. By Google Inc. See library/third_party/google-btree.
-- Close: library/std/src/collections/btree_map/node.rt.
+- Close: library/std/src/collections/btree_map/node.u.
 
 gperftools
 BSD-3-Clause. By Google Inc. See third_party/gperftools.
@@ -963,11 +965,11 @@ See third_party/hashbrown.
 
 heapless 0.9.4
 MIT or Apache-2.0. See third_party/heapless.
-- Follows: library/std/src/collections/vec_deque/editing.rt.
+- Follows: library/std/src/collections/vec_deque/editing.u.
 
 hickory-resolver 0.26.3
 MIT or Apache-2.0. See third_party/hickory-resolver.
-- Follows: library/std/src/net/dns.rt.
+- Follows: library/std/src/net/dns.u.
 
 http
 See third_party/http.
@@ -1001,23 +1003,23 @@ See third_party/iris.
 
 itertools
 See third_party/itertools.
-- Nearly its code: library/core/src/iter/hints.rt.
-- Close: library/core/src/slice/sort/heap.rt.
-- Follows: library/core/src/iter/until.rt.
+- Nearly its code: library/core/src/iter/hints.u.
+- Close: library/core/src/slice/sort/heap.u.
+- Follows: library/core/src/iter/until.u.
 
 itoa
 See third_party/itoa.
-- Follows: library/std/src/third_party/digits/decimal.rt.
+- Follows: library/std/src/third_party/digits/decimal.u.
 
 jemalloc 5.3.1
 BSD-2-Clause. By Jason Evans, the Mozilla Foundation and Facebook, Inc. See third_party/jemalloc.
-- Follows: bootstrap/image/allocator.rs, library/heap/src/vacant.rt.
+- Follows: bootstrap/image/allocator.rs, library/heap/src/vacant.u.
 
 Julia
 MIT. Copyright (c) 2009-2025: Jeff Bezanson, Stefan Karpinski, Viral B. Shah, and other contributors. See
 third_party/julia.
 - Close: library/core/specs/Numbers/Elementary/Models/QuarterTurns.antt,
-  library/core/src/num/elementary/quarter_turns.rt.
+  library/core/src/num/elementary/quarter_turns.u.
 
 la-arena 0.3.1
 MIT or Apache-2.0. It is in rust-analyzer's repository, with no license file of its own. See
@@ -1069,7 +1071,7 @@ See third_party/lambda-rust.
 Lean 4
 See third_party/lean4.
 - Nearly its code: logic/semantics/integers/src/Integer.antt.
-- Follows: compiler/proving/levels/src/solver.rt, library/core/specs/Lemmas/Unsafe/Elements.antt,
+- Follows: compiler/proving/levels/src/solver.u, library/core/specs/Lemmas/Unsafe/Elements.antt,
   reference/src/Prelude/Lists.antt; in compiler/backend/refinement/model/words/src, Proofs/Bits.antt,
   Proofs/Signed.antt, Proofs/Words.antt; in compiler/lemmas/src, Proofs/Bits/Sets.antt, Proofs/Digits.antt,
   Proofs/Lists/Edits.antt, Proofs/Lists/Elements.antt, Proofs/Lists/Maps.antt, Proofs/Lists/Pairs.antt,
@@ -1078,7 +1080,7 @@ See third_party/lean4.
 
 Learning Rust With Entirely Too Many Linked Lists
 MIT. See third_party/too-many-lists.
-- Follows: compiler/proving/proof-terms/tests/examples/resources/destructors/src/lib.rt.
+- Follows: compiler/proving/proof-terms/tests/examples/resources/destructors/src/lib.u.
 
 libdeflate
 See third_party/libdeflate.
@@ -1091,8 +1093,8 @@ See third_party/libdeflate.
 
 libdivide
 See third_party/libdivide.
-- Nearly its code: compiler/backend/codegen/optimizing/passes/simplify/src/walk/lanes/divided.rt.
-- Close: compiler/backend/codegen/optimizing/lowering/src/operator/long/division.rt.
+- Nearly its code: compiler/backend/codegen/optimizing/passes/simplify/src/walk/lanes/divided.u.
+- Close: compiler/backend/codegen/optimizing/lowering/src/operator/long/division.u.
 - Follows: in compiler/backend/codegen, optimizing/passes/simplify/src/walk/divide.rt,
   quick/src/fold/arithmetic.rt.
 
@@ -1103,8 +1105,8 @@ MIT. See third_party/libflate.
 LLVM, commit acfb7759cf64
 See third_party/llvm.
 - Nearly its code: compiler/backend/codegen/common/tracking/specs/Floats.antt,
-  compiler/backend/codegen/optimizing/lowering/src/operator/cast.rt.
-- Close: compiler/resolve/src/body/decimal.rt; in compiler/backend/codegen/baseline,
+  compiler/backend/codegen/optimizing/lowering/src/operator/cast.u.
+- Close: compiler/resolve/src/body/decimal.u; in compiler/backend/codegen/baseline,
   refinement/specs/Internal/Number/Float.antt, refinement/specs/Internal/Number/Integer.antt,
   src/number/float.rt, src/number/integer.rt; in compiler/backend/codegen/common, lanes/lemmas/Bits.antt,
   lanes/specs/Lanes.antt, words/specs/Long.antt, words/specs/Words.antt; in
@@ -1128,8 +1130,8 @@ See third_party/llvm.
   src/lanes/flags.rt, src/lanes/floats.rt, src/lanes/picks.rt, src/lanes/shifts.rt, src/scalars/composed.rt,
   src/scalars/floats.rt, src/scalars/long/bits.rt, src/scalars/long/checked/programs.rt,
   src/scalars/long/floats/programs.rt, src/scalars/long/programs.rt, src/scalars/wide.rt.
-- Follows: bootstrap/image/allocator.rs, compiler/backend/passes/prune/pass/src/emptying/search.rt,
-  compiler/backend/passes/recursion/pass/src/turn.rt, library/core/src/num/elementary/powi.rt; in
+- Follows: bootstrap/image/allocator.rs, compiler/backend/passes/prune/pass/src/emptying/search.u,
+  compiler/backend/passes/recursion/pass/src/turn.u, library/core/src/num/elementary/powi.u; in
   compiler/backend/abi/ffi/hosted/src, image.rt, lib.rt; in compiler/backend/codegen/baseline, src/long.rt,
   src/long/bits.rt, src/long/division.rt, src/statement/storage.rt, src/vector/masked.rt; in
   compiler/backend/codegen/optimizing, homes/src/lives.rt, homes/src/packing.rt, lowering/src/intrinsic.rt,
@@ -1230,7 +1232,7 @@ LLVM's libc, at that commit
 See third_party/llvm-libc.
 - Nearly its code: library/core/proofs/Numbers/Elementary/Nearest/Slopes.antt,
   library/core/specs/Numbers/Elementary/Models/ArcEstimate.antt,
-  library/core/src/num/elementary/nearest/arc.rt.
+  library/core/src/num/elementary/nearest/arc.u.
 - Close: bootstrap/image/memory.rs, library/core/proofs/Numbers/Elementary/Nearest/Estimate.antt,
   library/core/proofs/Numbers/Elementary/Proofs/Exp/Growth.antt,
   library/core/proofs/Numbers/Elementary/Proofs/Power/Diagonal.antt,
@@ -1268,14 +1270,14 @@ See library/core/src/third_party/memchr.
 
 mimalloc
 See third_party/mimalloc.
-- Nearly its code: library/heap/src/local/ending.rt.
+- Nearly its code: library/heap/src/local/ending.u.
 - Close: in library/heap/src, local.rt, local/finding.rt, page.rt, segment.rt.
 - Follows: in library/heap/src, abandoned.rt, abandoned/visits.rt, alloc/extending.rt, mapping.rt,
   page/remote.rt, size.rt.
 
 MiniRust
 See third_party/minirust.
-- Close: compiler/interpreter/src/language/bytes.rt; in logic, semantics/language/src/Proofs/Information.antt,
+- Close: compiler/interpreter/src/language/bytes.u; in logic, semantics/language/src/Proofs/Information.antt,
   semantics/language/src/Target.antt, semantics/memory/src/Memory.antt.
 - Close too: logic/semantics/language/src/Bytes.antt.
 - Follows: in logic, semantics/language/src/Layout/Scalars.antt, semantics/language/src/Proofs/Layout.antt,
@@ -1293,12 +1295,12 @@ See third_party/rust.
 
 musl
 MIT. See bootstrap/LICENSE-MUSL.
-- Follows: bootstrap/image/allocator/tests.rs, compiler/backend/link/tests/src/relink.rt; in
+- Follows: bootstrap/image/allocator/tests.rs, compiler/backend/link/tests/src/relink.u; in
   library/core/src/num/elementary, lanes/estimates/exp.rt, narrow/exp.rt, roots.rt.
 
 Muła's sse-popcount
 BSD-2-Clause. By Wojciech Muła, Kim Walisch and Dan Luu. See third_party/sse-popcount.
-- Follows: compiler/backend/codegen/optimizing/passes/vector/src/rows/counted.rt.
+- Follows: compiler/backend/codegen/optimizing/passes/vector/src/rows/counted.u.
 
 Nola
 See third_party/nola.
@@ -1318,14 +1320,14 @@ See third_party/nola.
 
 once_cell
 See third_party/once_cell.
-- Nearly its code: library/core/src/cell/traits.rt, library/std/src/sync/lazy_lock.rt.
+- Nearly its code: library/core/src/cell/traits.u, library/std/src/sync/lazy_lock.u.
 - Close: in library/core/src, cell/lazy_cell.rt, cell/once_cell.rt; in library/std/src, fmt.rt,
   sync/once_lock.rt.
 - Follows: compiler/base/memo/src; in library/core/src, sync/keyed_once.rt, sync/set_once.rt.
 
 parking 2.2.1
 Apache-2.0 or MIT. See third_party/parking.
-- Follows: library/std/src/thread/current.rt.
+- Follows: library/std/src/thread/current.u.
 
 pbrt-v4
 Apache-2.0. See third_party/pbrt.
@@ -1334,16 +1336,16 @@ Apache-2.0. See third_party/pbrt.
 
 petgraph
 See third_party/petgraph.
-- Follows: compiler/backend/passes/optimize/src/passes/split/groups.rt.
+- Follows: compiler/backend/passes/optimize/src/passes/split/groups.u.
 
 Polonius
 See third_party/polonius.
-- Follows: compiler/borrowck/specs/Loans.antt, compiler/borrowck/src/loans.rt.
+- Follows: compiler/borrowck/specs/Loans.antt, compiler/borrowck/src/loans.u.
 
 PostgreSQL
 PostgreSQL License. Portions Copyright (c) 1998-2025, PostgreSQL Global Development Group. See
 third_party/postgresql.
-- Close: library/core/src/str/utf8/automaton.rt.
+- Close: library/core/src/str/utf8/automaton.u.
 
 proc-macro2 1.0.107
 MIT or Apache-2.0. See third_party/proc-macro2.
@@ -1353,11 +1355,11 @@ QD, by Hida, Li and Bailey
 A modified BSD license, whose text in third_party/qd is from Ubuntu's package. Its COPYING, in third_party/qd,
 asks commercial users to contact the Technology Transfer Department of Lawrence Berkeley National Laboratory.
 The steps are also Knuth's and Dekker's.
-- Follows: library/core/src/num/elementary/double.rt.
+- Follows: library/core/src/num/elementary/double.u.
 
 rayon-core
 See third_party/rayon-core.
-- Follows: library/std/src/thread/scoped/deferred.rt.
+- Follows: library/std/src/thread/scoped/deferred.u.
 
 RefinedRust
 See third_party/refinedrust.
@@ -1370,7 +1372,7 @@ See third_party/refinedrust.
 regalloc2 0.15.2
 Apache-2.0 with LLVM's exceptions. See third_party/regalloc2. Its src/ion says that it was first derived from
 code under MPL-2.0, and later relicensed.
-- Close: compiler/backend/codegen/quick/src/allocate/slots.rt.
+- Close: compiler/backend/codegen/quick/src/allocate/slots.u.
 - Follows: in compiler/backend/codegen/optimizing, homes/src/packing.rt, ir/equation_func/src/search.rt,
   ir/mid_flow/src/dom.rt, passes/alloc/src/coalesce.rt, passes/alloc/src/graph.rt, passes/alloc/src/vregs.rt.
 
@@ -1380,8 +1382,8 @@ MIT or Apache-2.0. See third_party/rowan.
 
 ruint 1.20.0
 MIT. See third_party/ruint.
-- Close: library/core/src/num/unsigned/dividing.rt.
-- Follows: compiler/backend/codegen/optimizing/lowering/src/operator/long/division.rt.
+- Close: library/core/src/num/unsigned/dividing.u.
+- Follows: compiler/backend/codegen/optimizing/lowering/src/operator/long/division.u.
 
 rustc-stable-hash 0.1.2
 Apache-2.0 or MIT. See third_party/rustc-stable-hash.
@@ -1390,7 +1392,7 @@ Apache-2.0 or MIT. See third_party/rustc-stable-hash.
 rustix 1.1.6
 Apache-2.0, with or without LLVM's exceptions, or MIT. See third_party/rustix.
 - Close: in library/std/src, net/socket/options.rt, os/fd.rt, os/fd/owned.rt.
-- Follows: library/std/src/fs/directory.rt.
+- Follows: library/std/src/fs/directory.u.
 
 ryu 1.0.23
 Apache-2.0 or BSL-1.0. See third_party/ryu.
@@ -1403,16 +1405,16 @@ See third_party/salsa.
 
 semver 1.0.28
 MIT or Apache-2.0. See third_party/semver.
-- Follows: library/std/src/fmt/formatter.rt.
+- Follows: library/std/src/fmt/formatter.u.
 
 siphasher 1.0.2
 MIT or Apache-2.0. Copyright 2012-2016 The Rust Project Developers and 2016-2026 Frank Denis. See
 third_party/siphasher.
-- Follows: library/core/src/hash/sip.rt.
+- Follows: library/core/src/hash/sip.u.
 
 SLEEF
 BSL-1.0. By Naoki Shibata and contributors. See third_party/sleef.
-- Close: library/core/src/num/elementary/lanes/estimates/angles.rt.
+- Close: library/core/src/num/elementary/lanes/estimates/angles.u.
 - Follows: in library/core/src/num/elementary, exp.rt, faithful/exp.rt, faithful/fitted.rt, faithful/log.rt.
 
 smallvec
@@ -1421,11 +1423,11 @@ See third_party/smallvec.
 
 smol_str 0.3.7
 MIT or Apache-2.0. See third_party/smol_str.
-- Follows: compiler/base/src/name.rt.
+- Follows: compiler/base/src/name.u.
 
 smoltcp
 See third_party/smoltcp.
-- Follows: library/std/src/net/dns/message.rt.
+- Follows: library/std/src/net/dns/message.u.
 
 snmalloc
 See third_party/snmalloc.
@@ -1433,18 +1435,18 @@ See third_party/snmalloc.
 
 SplitMix64, Vigna's generator, as rand_xoshiro 0.8.1 has it
 MIT or Apache-2.0. Copyright (c) 2018 Developers of the Rand project. See third_party/rand_xoshiro.
-- Nearly its code: compiler/backend/codegen/baseline/tests/programs/src/random.rt,
-  compiler/backend/codegen/optimizing/tests/corpus/src/random.rt, compiler/interpreter/src/choices.rt,
-  library/heap/tests/stress/src/main.rt, library/std/tests/float_error/src/main.rt.
+- Nearly its code: compiler/backend/codegen/baseline/tests/programs/src/random.u,
+  compiler/backend/codegen/optimizing/tests/corpus/src/random.u, compiler/interpreter/src/choices.u,
+  library/heap/tests/stress/src/main.u, library/std/tests/float_error/src/main.u.
 
 strength_reduce 0.2.4
 MIT or Apache-2.0. See third_party/strength_reduce.
-- Follows: compiler/backend/codegen/quick/src/fold/arithmetic.rt.
+- Follows: compiler/backend/codegen/quick/src/fold/arithmetic.u.
 
 Swift 6.2
 Apache-2.0 with its Runtime Library Exception. By Apple Inc. and the Swift project authors. See
 third_party/swift.
-- Close: compiler/backend/passes/quick-specialize/src/policy/fuel/offers.rt.
+- Close: compiler/backend/passes/quick-specialize/src/policy/fuel/offers.u.
 
 syn
 See third_party/syn.
@@ -1453,19 +1455,19 @@ See third_party/syn.
 
 take_mut 0.2.2
 MIT. Copyright (c) 2016 Sgeo. See third_party/take_mut.
-- Follows: library/alloc/src/vec/gap.rt.
+- Follows: library/alloc/src/vec/gap.u.
 
 tar 0.4.46
 MIT or Apache-2.0. See third_party/tar.
-- Follows: library/std/src/fs/directory.rt.
+- Follows: library/std/src/fs/directory.u.
 
 tinyvec 1.13.3
 Zlib, Apache-2.0 or MIT. See third_party/tinyvec.
-- Follows: compiler/backend/abi/tables/recipes/src/few.rt, compiler/base/src/small_vec.rt.
+- Follows: compiler/backend/abi/tables/recipes/src/few.u, compiler/base/src/small_vec.u.
 
 tokio
 See third_party/tokio.
-- Close: compiler/proving/proof-terms/tests/examples/resources/pins/variants/src/lib.rt; in library/std/src,
+- Close: compiler/proving/proof-terms/tests/examples/resources/pins/variants/src/lib.u; in library/std/src,
   io/to_end.rt, net/lookup.rt, net/udp.rt.
 
 typed-path 0.13.0
@@ -1475,28 +1477,28 @@ MIT or Apache-2.0. See third_party/typed-path.
 
 V8 14.6
 BSD-3-Clause. By the V8 project authors. See third_party/v8.
-- Close: compiler/backend/codegen/baseline/src/number/float.rt.
+- Close: compiler/backend/codegen/baseline/src/number/float.u.
 
 Verus, and its guide
 MIT. Copyright (c) 2021 The Verus Contributors. See third_party/verus.
 - Close: tests/programs/set/tree/src/lib.rt.
 - Follows: library/core/specs/Threads/Algebra/Halves.antt, library/core/specs/Threads/Algebra/Parts.antt,
-  library/core/src/algebra.rt, library/std/specs/Collections/Linked.antt,
-  library/std/specs/Collections/Linked/Owning.antt, library/std/src/collections/linked_list.rt.
+  library/core/src/algebra.u, library/std/specs/Collections/Linked.antt,
+  library/std/specs/Collections/Linked/Owning.antt, library/std/src/collections/linked_list.u.
 
 wasmparser 0.263.0
 Apache-2.0, with or without LLVM's exceptions, or MIT. See third_party/wasmparser.
-- Follows: compiler/backend/passes/quick-specialize/src/decode/assigned/sure.rt.
+- Follows: compiler/backend/passes/quick-specialize/src/decode/assigned/sure.u.
 
 wide
 See third_party/wide.
-- Close: compiler/backend/codegen/optimizing/passes/simplify/src/walk/lanes/divided.rt,
+- Close: compiler/backend/codegen/optimizing/passes/simplify/src/walk/lanes/divided.u,
   library/core/specs/Numbers/Elementary/Estimates.antt,
-  library/core/src/num/elementary/lanes/estimates/angles.rt.
+  library/core/src/num/elementary/lanes/estimates/angles.u.
 
 wyhash
 See third_party/wyhash.
-- Close: library/core/specs/Traits/Hash.antt, library/core/src/hash/fold.rt.
+- Close: library/core/specs/Traits/Hash.antt, library/core/src/hash/fold.u.
 
 yazi 0.2.2
 Apache-2.0 or MIT. See third_party/yazi.
@@ -1539,7 +1541,7 @@ salsa, bazel, rustc-hash (FxHash), embree and folly.
   Its bit for that record, its 254 tags from a table, and lowering the capacity at a removal are from
   Boost's unordered_flat_map (BSL-1.0), by Joaquín M López Muñoz and Christian Mazakas. It probes by a
   linear congruence, as CPython's dict (PSF-2.0; Copyright Python Software Foundation) does.
-- library/core/src/slice/ascii/runs.rt lowers eight bytes at once, by five lines that we recall as like those of
+- library/core/src/slice/ascii/runs.u lowers eight bytes at once, by five lines that we recall as like those of
   Tony Finch's article of 2022, which states no license, and of BIND 9. We haven't compared them.
 - library/std's B-tree splits a node unevenly when keys come in order, as PostgreSQL (PostgreSQL License;
   Copyright PostgreSQL Global Development Group and The Regents of the University of California) does.
@@ -1592,9 +1594,9 @@ salsa, bazel, rustc-hash (FxHash), embree and folly.
   Hacks. The step of its root of 128 bits resembles Zimmermann's Karatsuba square root, and O3 counts a
   vector's bits by Muła's table of nibbles.
 - core's search for a string is Crochemore and Perrin's Two-Way algorithm.
-  library/core/src/str/utf8/automaton.rt uses Per Vognsen's shift-based automata, with the states and rows
-  of PostgreSQL's. library/core/src/hash/sip.rt is Aumasson and Bernstein's SipHash-1-3.
-- library/core/src/slice/sort/network.rt is Batcher's sorting network, as Knuth gives it. The printing of
+  library/core/src/str/utf8/automaton.u uses Per Vognsen's shift-based automata, with the states and rows
+  of PostgreSQL's. library/core/src/hash/sip.u is Aumasson and Bernstein's SipHash-1-3.
+- library/core/src/slice/sort/network.u is Batcher's sorting network, as Knuth gives it. The printing of
   floats resembles Schubfach and Ryu. The backends' division of 128 bits is that of Knuth and of Hacker's
   Delight. They also use Kruskal's embedding, after Sørensen and Glück; Knuth's estimate of a tree's size;
   and liveness by exploring paths, after Appel and Brandner et al.
@@ -1620,7 +1622,7 @@ Recalled, and not compared
 Models that read this tree recalled these close likenesses. Nobody has compared them with the originals.
 They recalled many others too, some as close, and no list in this file is known to be complete.
 
-- mio-signals (MIT; see third_party/mio-signals): library/std/src/signal.rt, which shares three names with
+- mio-signals (MIT; see third_party/mio-signals): library/std/src/signal.u, which shares three names with
   signal-hook too.
 - The Chess Programming Wiki: the loop that deposits bits, in the baseline backend's number/integer.rt.
 - Inigo Quilez's shaders: the shape of the value noise in examples/ray_tracer's scenes.

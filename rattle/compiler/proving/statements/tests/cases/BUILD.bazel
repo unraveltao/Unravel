@@ -6,6 +6,7 @@ filegroup(
     srcs = glob([
         "**/*.antt",
         "**/*.rt",
+        "**/*.u",
     ]),
     visibility = ["//compiler/proving/statements/tests/check:__pkg__"],
 )

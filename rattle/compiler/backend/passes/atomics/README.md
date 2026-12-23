@@ -18,7 +18,7 @@ In a whole program that never starts a thread, a `swap`, `fetch` or `compare_exc
 |---|---|---|
 | `making_plain_composes` | `theory/src/Proofs/Theorem.antt` | On any target that aligns integers to at most their size, if the original is safe then so is the copy, and the original allows all that the copy does |
 | `whole_chain` | `executable/lemmas/Chain.antt` | Pruning, this pass and the optimizer carry `IsBuiltFrom` back in turn |
-| `make_plain` | `pass/src/program.rt` | It ends, and gives crates that meet `ArePlainCrates`, unless a function spawns |
+| `make_plain` | `pass/src/program.u` | It ends, and gives crates that meet `ArePlainCrates`, unless a function spawns |
 
 The pass's contract is in `executable/specs/Pass.antt`. It lets a function stay as it is, so the tests fix what the pass has to rewrite.
 

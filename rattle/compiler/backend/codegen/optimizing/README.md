@@ -39,11 +39,11 @@ O3 compiles one function at a time from MIR to x86-64, through two IRs called Mi
 - Carryless products, MIR's `Minimum` and `Maximum` of floats, atomics on floats, and the less common operations on 128-bit integers.
 - A frame of 2 GiB or more, a call or a function with over 256 words of arguments, a shared function that takes 255 on the stack, and a function that outgrows a table or fails the check of selection, allocation or emission. If an optional step fails its check, only that step is dropped. The tables hold 500,000 blocks and 2,000,000 instructions (`compiler/limits/optimizing`). We have seen them fill with 2,000 values live across a loop of 2,000 statements with checks.
 
-In a proved build, such a function gets code only if that backend's proof covers it (`unproved` in `../baseline/src/codegen.rt`). It leaves out vectors of generic lanes and folds by comparisons, and then the build fails as `Unproved`.
+In a proved build, such a function gets code only if that backend's proof covers it (`unproved` in `../baseline/src/codegen.u`). It leaves out vectors of generic lanes and folds by comparisons, and then the build fails as `Unproved`.
 
 ## Speed
 
-Only `examples/zlib/benchmark` measures this backend. Functions compile in parallel, and `passes/src/options.rt` lists the optional passes. All are on.
+Only `examples/zlib/benchmark` measures this backend. Functions compile in parallel, and `passes/src/options.u` lists the optional passes. All are on.
 
 The last stores to a local storage are dropped only if it has at most 256 bytes. Mid can't say that storage has ended, so lowering stores a word that may hold anything to each of its words, up to that size.
 

@@ -25,8 +25,8 @@ proving_step() {
 
 core=$(dirname "$0")/../../../library/core
 step logic core "${logic[@]}"
-step interface core "$core/src/lib.rt"
-proving_step contracts core "$core/src/lib.rt" \
+step interface core "$core/src/lib.u"
+proving_step contracts core "$core/src/lib.u" \
   $(find -L "$core/specs" -name '*.antt' -printf '--antt %P=%p\n') \
   $(find -L "$core/proofs" -path '*/proofs/Impls*.antt' -printf '--antt ../proofs/%P=%p\n')
 

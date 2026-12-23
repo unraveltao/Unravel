@@ -8,7 +8,7 @@ set -euo pipefail
 shopt -s inherit_errexit
 cd "$(dirname "$0")"
 mode=${1:-} limits=../../compiler/limits/src syntax=../../compiler/syntax/src
-instruction=../../compiler/backend/x86/assembler/src/instruction.rt
+instruction=../../compiler/backend/x86/assembler/src/instruction.u
 
 # module FILE COMMAND...: the file has what the command prints, after any license header.
 module() {
@@ -52,9 +52,9 @@ types() {
 
 syntax_types() {
   echo 'from Prim.Native.Nat use ℕ'
-  types $syntax/antt_text.rt antt_text- Mode
-  types $syntax/parser/item_text.rt parser-item_text- Part
-  types $syntax/token.rt token- TokenKind
+  types $syntax/antt_text.u antt_text- Mode
+  types $syntax/parser/item_text.u parser-item_text- Part
+  types $syntax/token.u token- TokenKind
 }
 
 assembler_types() {
@@ -64,6 +64,6 @@ assembler_types() {
 
 module assembler_types/src/Lib.antt assembler_types
 module syntax_types/src/Lib.antt syntax_types
-module syntax/src/TheConstants.antt constants $syntax/operator.rt operator- ASSIGNMENT RANGE COMPARISON CAST PREFIX
-module limits/src/TheConstants.antt constants $limits/lib.rt '' \
+module syntax/src/TheConstants.antt constants $syntax/operator.u operator- ASSIGNMENT RANGE COMPARISON CAST PREFIX
+module limits/src/TheConstants.antt constants $limits/lib.u '' \
   MAX_{FILE_BYTES,IDS} TUPLE_WIDTH DEFAULT_{TYPE_DEPTH,SEARCH_DEPTH,MACRO_DEPTH}

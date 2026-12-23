@@ -7,7 +7,7 @@ set -euo pipefail
 
 rattle=$(realpath -s "$RATTLE")
 here=$(realpath -s "$(dirname "$0")")
-core=$here/../../library/core/src/lib.rt
+core=$here/../../library/core/src/lib.u
 mkdir -p "$1"
 cd "$1"
 

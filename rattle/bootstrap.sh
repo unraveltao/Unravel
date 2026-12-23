@@ -17,12 +17,35 @@
 
 set -euo pipefail
 
+# CI splits the long source run at the first complete executable. Both
+# checkpoint modes require a fresh build directory and trusted inputs.
+mode=all
+checkpoint=
+case ${1:-} in
+  --stage1-only) mode=first; shift ;;
+  --from-stage1)
+    [[ $# == 2 ]] || { echo "Expected one trusted first-stage compiler" >&2; exit 2; }
+    mode=resume
+    checkpoint=$(realpath -e "$2")
+    [[ -f $checkpoint && -s $checkpoint ]] || { echo "Invalid checkpoint" >&2; exit 2; }
+    shift 2 ;;
+esac
+(( $# <= 1 )) || { echo "Unexpected bootstrap arguments" >&2; exit 2; }
 given=${1:+$(realpath "$1")}
 cd "$(dirname "$0")"
 source bootstrap/steps.sh
 
-rm -rf build/stage{1..5}
-[ "$given" ] || rm -f build/rattle build/unravel
+if [[ $mode == all ]]; then
+  rm -rf build/stage{1..5}
+  [ "$given" ] || rm -f build/rattle build/unravel
+else
+  for path in build/stage{1..5} build/rattle build/unravel; do
+    if [[ -e $path || -L $path ]]; then
+      echo "Use a fresh checkout for checkpoint builds: $path exists" >&2
+      exit 1
+    fi
+  done
+fi
 mkdir -p build/stage{1..5}
 
 # antt trusts its cache, and two builds that share one overwrite each other's modules.
@@ -35,11 +58,19 @@ generate_sources
 bootstrap/mounts/generate.sh
 
 echo "Stage 1"
-if [ "$given" ]; then
+if [[ $mode == resume ]]; then
+  install -m755 "$checkpoint" build/stage1/bootstrap
+elif [ "$given" ]; then
   compile_with_seed "$given" build/stage1
   link "$given" build/stage1 bootstrap
 else
   compile_with_antt build/stage1/bootstrap
+fi
+
+require_plain_files build/stage1/bootstrap
+if [[ $mode == first ]]; then
+  sha256sum build/stage1/bootstrap
+  exit 0
 fi
 
 echo "Stage 2"

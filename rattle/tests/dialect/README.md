@@ -20,7 +20,7 @@ A file whose name ends in `.rs` is in the dialect with no attribute. `mod name;`
 
 A `.rs` file can use `cfg`, `cfg_attr` and `cfg!`, and so can a macro that it calls. A `.rt` file has only `cfg(test)`, so no other condition can add or remove a contract. A contract may still name an item that one chooses, or get an argument from such a macro.
 
-What a false `cfg` marks is [erased](../../compiler/syntax/expand/src/erase.rt) before any other pass, so it is neither checked nor proved. The exception is `test`, since [a build proves a crate both ways](../runner/README.md#tests-are-proved). The target [fixes](../../compiler/syntax/expand/src/conditions.rt) every condition but `test`, `debug_assertions` and the features, and no `target_feature` holds. A rule's `crate_features` sets the features, `debug_assertions = False` turns those off, and its verdict covers only that choice. A `debug_assert!` that is off is still checked, as a branch that isn't taken.
+What a false `cfg` marks is [erased](../../compiler/syntax/expand/src/erase.u) before any other pass, so it is neither checked nor proved. The exception is `test`, since [a build proves a crate both ways](../runner/README.md#tests-are-proved). The target [fixes](../../compiler/syntax/expand/src/conditions.u) every condition but `test`, `debug_assertions` and the features, and no `target_feature` holds. A rule's `crate_features` sets the features, `debug_assertions = False` turns those off, and its verdict covers only that choice. A `debug_assert!` that is off is still checked, as a branch that isn't taken.
 
 `env!` and `option_env!` read only what a rule's `crate_env` gives, in a file of either kind, and never the compiler's environment.
 
@@ -36,7 +36,7 @@ Nothing else changes with it, not even the paths of 2015, and some of the rest d
 
 ## Settings
 
-A dialect works as an edition does. Each module has one record of [settings](../../compiler/types/src/settings.rt). The crate's edition fills it in, and the module's dialect overrides some of it. Both are defined in [`options.rt`](../../compiler/resolve/src/collect/options.rt), and the passes see only the settings. Edition 2026 has them all off, and this dialect turns on those in this table.
+A dialect works as an edition does. Each module has one record of [settings](../../compiler/types/src/settings.u). The crate's edition fills it in, and the module's dialect overrides some of it. Both are defined in [`options.u`](../../compiler/resolve/src/collect/options.u), and the passes see only the settings. Edition 2026 has them all off, and this dialect turns on those in this table.
 
 | Setting | In the dialect | In plain Rattle | Where |
 |---|---|---|---|

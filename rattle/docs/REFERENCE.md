@@ -1,8 +1,10 @@
-# Rattle reference
+# Unravel language reference
 
-In Rattle each value has one owner, who can lend it to many readers with `&`, or to one writer with `&mut`. It has structs, enums, pattern matching, generics, traits, closures and `async`.
+<!-- Adapted from the Rattle reference for Unravel native sources. -->
 
-**Where the types can't show that code is safe, Rattle asks for a proof.** The same proofs can show that it is correct.
+In Unravel each value has one owner, who can lend it to many readers with `&`, or to one writer with `&mut`. It has structs, enums, pattern matching, generics, traits, closures and `async`.
+
+**Where the types can't show that code is safe, Unravel asks for a proof.** The same proofs can show that it is correct.
 
 Most examples here are from our tests.
 
@@ -10,7 +12,7 @@ Most examples here are from our tests.
 
 | Path | What it holds |
 |---|---|
-| `src/` | The code and its contracts, in `.rt` files. Code with no contracts may be in `.rs` files. |
+| `src/` | The code and its contracts, in `.u` files. Older `.rt` sources are supported. Code with no contracts may be in `.rs` files. |
 | `specs/` | The definitions that contracts use, in AnTT |
 | `proofs/` | The proofs, in AnTT |
 | `lemmas/` | Proofs that other crates may import. They are the modules below `specs/Lemmas.antt`, which lists them. With `pub mod Lemmas` in `specs/Lib.antt`, they are `Rattle.CRATE.specs.Lemmas.NAME`. |
@@ -25,7 +27,7 @@ rattle_binary(
 )
 ```
 
-The rule's name is the crate's, so it has to be an identifier, and not a keyword. The crate's root is `src/main.rt` or `src/lib.rt`. By default, every rule in a Bazel package takes that package's `src/`, `specs/` and `proofs/`, so give a library with proofs and its binary a folder each.
+The rule's name is the crate's, so it has to be an identifier, and not a keyword. Use `src/main.u` or `src/lib.u` for the crate root. Older crates may have a `.rt` root. Keep only one source for each module. By default, every rule in a Bazel package takes that package's `src/`, `specs/` and `proofs/`, so give a library with proofs and its binary a folder each.
 
 A crate may be in a Bazel module of your own, as [this one](../tests/outside) is. Copy `.bazelversion` there, and write our labels as `@rattle//library/std`, and our flags as `--@rattle//bazel:max_type_depth`. A crate is visible to every package unless its rule says otherwise, but a `rattle_logic` needs a `visibility` for that. Each module checks the logic and the library's proofs again.
 
@@ -91,7 +93,7 @@ fn normalize(word: &str) -> String {
 
 That proof says only that the program is safe. It may still panic, run forever or print anything.
 
-A `.rs` file is in that dialect with no attribute, and you can't write a contract in it. Its comparisons and collections have no laws, unless it imports those of `std::lang::rust::native`. Then a handwritten `Eq` or `Ord` [states its function in `specs/`](../tests/dialect/earliest/specs/Impls.antt) and [proves its laws in `proofs/`](../tests/dialect/earliest/proofs/Impls.antt). If that needs a contract on a helper or a closure, rename the file to `.rt` and add the attribute. To add a first contract to a large `.rs` file, you can instead move just that type or function into a small `.rt` file, and the rest is then verified against it. The two dialects can call each other, and [the dialect's README](../tests/dialect/README.md) has its rules. The rest of this guide is about plain Rattle.
+A `.rs` file is in that dialect with no attribute, and you can't write a contract in it. Its comparisons and collections have no laws, unless it imports those of `std::lang::rust::native`. Then a handwritten `Eq` or `Ord` [states its function in `specs/`](../tests/dialect/earliest/specs/Impls.antt) and [proves its laws in `proofs/`](../tests/dialect/earliest/proofs/Impls.antt). If that needs a contract on a helper or a closure, rename the file to `.u` and add the attribute. To add a first contract to a large `.rs` file, you can instead move just that type or function into a small `.u` file, and the rest is then verified against it. The two dialects can call each other, and [the dialect's README](../tests/dialect/README.md) has its rules. The rest of this guide is about plain Rattle.
 
 ## Contracts
 
@@ -157,7 +159,7 @@ pub fn push(&mut self, value: T)
     ensures { self.new ≡ self.old ++ [ value ] }
 ```
 
-Contracts can also describe [IO](../tests/programs/cat/src/main.rt), [locks](../tests/programs/counter/src/main.rt) and [cancellation](../tests/programs/cancel/src/main.rt). For a first proof about IO, start from [`cat`'s](../tests/programs/cat/proofs), and std's lemmas on [IO](../library/std/specs/Lemmas/Io.antt) and [claims](../library/std/specs/Lemmas/Claims.antt). [`std::algebra`](../library/core/src/algebra.rt) has ghost state in an algebra that you define, which [this program](../tests/programs/keyed/in_order) uses to prove what a channel delivers. [`core`'s README](../library/core/README.md#reading-a-contract) has the notation for these, and [the contract reference](../compiler/proving/statements/README.md) has the other clauses.
+Contracts can also describe [IO](../tests/programs/cat/src/main.rt), [locks](../tests/programs/counter/src/main.rt) and [cancellation](../tests/programs/cancel/src/main.rt). For a first proof about IO, start from [`cat`'s](../tests/programs/cat/proofs), and std's lemmas on [IO](../library/std/specs/Lemmas/Io.antt) and [claims](../library/std/specs/Lemmas/Claims.antt). [`std::algebra`](../library/core/src/algebra.u) has ghost state in an algebra that you define, which [this program](../tests/programs/keyed/in_order) uses to prove what a channel delivers. [`core`'s README](../library/core/README.md#reading-a-contract) has the notation for these, and [the contract reference](../compiler/proving/statements/README.md) has the other clauses.
 
 ### Imports
 
@@ -169,7 +171,7 @@ from Rattle.CRATE.specs.Sizes use IsSmall, limit as bound
 use Rattle.core.specs.Text.Utf8 as utf8
 ```
 
-A `.rt` file puts each one in a block of its own, as in `ghost { from std.List use map };`. [The contract reference](../compiler/proving/statements/README.md#imports) has the rules, and [this file](../tests/prover/imports/src/lib.rt) has examples.
+A `.u` file puts each one in a block of its own, as in `ghost { from std.List use map };`. [The contract reference](../compiler/proving/statements/README.md#imports) has the rules, and [this file](../tests/prover/imports/src/lib.rt) has examples.
 
 - **`RattleGenerated.Prelude` has the names that a clause gets.** Its `ℕ` is `Prim.Native.Nat`'s and its `length` is `native.List`'s. The `ℕ` of `std.Nat` and the `length` of `std.List`, which AnTT's primer uses, don't fit a clause.
 - **A path is whole.** Another file of `specs/` is `Rattle.CRATE.specs.File`, and one of `proofs/` is `Rattle.CRATE.crate.proofs.File`. An AnTT file may also start a path at its own `mod` child.

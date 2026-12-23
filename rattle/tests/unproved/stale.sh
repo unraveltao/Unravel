@@ -68,7 +68,7 @@ unchanged() {
   cmp "$work/app.rto" "$work/before.rto"
 }
 
-build core "$(dirname "$0")/../../library/core/src/lib.rt"
+build core "$(dirname "$0")/../../library/core/src/lib.u"
 
 refused '#[derive(Clone, Copy)] pub enum Side { Left, Right } pub fn left() -> Side { Side::Left }' \
   'match b::it::left() { b::it::Side::Left => 1, b::it::Side::Right => 2 }' 'Left, Right' 'Right, Left'
@@ -141,7 +141,7 @@ link_specialized() {
 }
 
 # Either level links over either, from all bodies or from the exported ones.
-specialize core "$(dirname "$0")/../../library/core/src/lib.rt" '' rtg
+specialize core "$(dirname "$0")/../../library/core/src/lib.u" '' rtg
 echo 'fn main() -> u8 { c::pick(0u8) }' > "$work/app.rt"
 for below in '' -O3; do
   for above in '' -O3; do
@@ -215,9 +215,9 @@ echo 'fn main() -> u8 { b::it::Point::new().x }' > "$work/app.rt"
 # Each step and a build refuse a `std` over another `core`.
 mkdir -p "$work/other"
 cp -rL "$(dirname "$0")/../../library/core/src" "$work/other"
-echo 'pub fn added() {}' >> "$work/other/src/lib.rt"
+echo 'pub fn added() {}' >> "$work/other/src/lib.u"
 "$RATTLE" interface --crate-name core --library-crates core --output "$work/other/core.rti" \
-  --codegen-output "$work/other/core.rtc" "$work/other/src/lib.rt"
+  --codegen-output "$work/other/core.rtc" "$work/other/src/lib.u"
 echo 'pub use core::option::Option;' > "$work/std.rt"
 below=(--crate-name std --library-crates core,std --interface "$work/core.rti" --codegen-interface "$work/core.rtc")
 "$RATTLE" interface "${below[@]}" --output "$work/std.rti" --codegen-output "$work/std.rtc" "$work/std.rt"

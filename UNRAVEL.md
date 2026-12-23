@@ -57,7 +57,9 @@ bazel build //examples/unravel_rejected:unravel_rejected  # expected failure on 
 bazel test //compiler/driver/tests:driver_tests_run
 ```
 
-The [seed-bootstrap acceptance run (2026-12-23)](https://github.com/unraveltao/Unravel/actions/runs/51318003629) passed. Its stage-4 and stage-5 executables were byte-identical. The native `.u` positive example proved and returned 42, the false postcondition was rejected with the concrete result 42, and the driver suite reported 66 passing tests and zero failures. The generated compiler's SHA-256 was `1e043ff26772e3bce58ad1fcd8f8a0d5eccf6abdf8fb74f5d75545d0db9840ee`. This result used a prebuilt seed. The independent build is tracked in [the source-mode run](https://github.com/unraveltao/Unravel/actions/runs/51315214158).
+The [seed-bootstrap acceptance run (2026-12-23)](https://github.com/unraveltao/Unravel/actions/runs/51318003629) passed. Its stage-4 and stage-5 executables were byte-identical. The native `.u` positive example proved and returned 42, the false postcondition was rejected with the concrete result 42, and the driver suite reported 66 passing tests and zero failures. The generated compiler's SHA-256 was `1e043ff26772e3bce58ad1fcd8f8a0d5eccf6abdf8fb74f5d75545d0db9840ee`. This result used a prebuilt seed. The [earlier source run](https://github.com/unraveltao/Unravel/actions/runs/51315214158) completed stage 1 and stopped during stage 2 at the job time limit.
+
+The manual workflow now builds stage 1 in a separate job. A fresh runner checks the revision and SHA-256 manifest of the first compiler from the same run, rebuilds the host tools and generated sources, then runs stages 2 through 5. If the second job fails, retry failed jobs within the seven-day checkpoint retention period. Otherwise start a new run. The checkpoint is executable code. Only resume from a trusted build of exactly the same revision. Local `./bootstrap.sh` still runs all stages by default.
 
 The installed complete compiler also built the first two native source files locally, and the resulting executable returned 42. A cold local proof run on a 7.7 GiB WSL virtual machine with 2 GiB swap was interrupted when swap approached capacity during core-library proof checking. Use the cloud workflow for cold proof builds on memory-constrained machines.
 
@@ -65,7 +67,7 @@ From the repository root, with the built compiler installed:
 
 ```sh
 ./unravel build --unproved --threads 2 --crate-name app --output /tmp/unravel-full-first \
-    --library-crates core core=rattle/library/core/src/lib.rt app=examples/unravel-first/main.u,core
+    --library-crates core core=rattle/library/core/src/lib.u app=examples/unravel-first/main.u,core
 /tmp/unravel-full-first
 echo $?  # observed 42
 ```

@@ -45,12 +45,12 @@ interfaces() {
 }
 
 listed() {
-  echo "$(name "$1")=$2/src/main.rt,$(below "$1" | paste -sd ,)"
+  echo "$(name "$1")=$2/src/$main,$(below "$1" | paste -sd ,)"
 }
 
 built=() sources=()
 for ((at = 0; at < ${#library[@]}; at++)); do
-  crate=${library[at]} root=$PWD/library/${library[at]}/src/lib.rt
+  crate=${library[at]} root=$PWD/library/${library[at]}/src/lib.u
   run interface $crate $crate.rti --codegen-output "$shared/$crate.rtc" $(interfaces library/$crate) "$root"
   run object $crate $crate.rto --baseline $(interfaces library/$crate) "$root"
   run bodies $crate $crate.rtb $(interfaces library/$crate) "$root"
@@ -63,7 +63,7 @@ run object alloc alloc.o3 -O3 $(files rtb alloc core os access global)
 
 # by_steps FOLDER
 by_steps() {
-  local crate=$(name "$1") root=$PWD/$1/src/main.rt
+  local crate=$(name "$1") root=$PWD/$1/src/$main
   run object $crate app.rto --baseline $(interfaces "$1") "$root"
   run link $crate app --unproved $(files rto app "${library[@]}")
   run bodies $crate app.rtb $(interfaces "$1") "$root"
@@ -96,7 +96,7 @@ by_edits() {
   eval "exec ${COPROC[1]}>&-"
   read -r -u $from
   for round in {1..7}; do
-    edit $round "$copy/src/main.rt"
+    edit $round "$copy/src/$main"
     echo >&$to
     read -r -u $from
   done
@@ -106,8 +106,8 @@ by_edits() {
 
 trap '' PIPE
 count=0
-for root in $(find library/std/tests tests/{dialect,language,library,programs} -path '*/src/main.rt' | sort); do
-  folder=${root%/src/main.rt}
+for root in $(find library/std/tests tests/{dialect,language,library,programs} \( -path '*/src/main.rt' -o -path '*/src/main.u' \) | sort); do
+  folder=${root%/src/*} main=${root##*/}
   [ -f "$folder/BUILD.bazel" ] || continue
   whole=(build "$(name "$folder")" app --unproved --threads 1)
   case $((count % 4)) in

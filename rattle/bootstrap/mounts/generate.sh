@@ -55,7 +55,7 @@ constants() {
 # The prefix of a file's names.
 prefix() {
   local path=${1#src/}
-  [ "$path" = lib.rt ] || tr / - <<< "${path%.rt}-"
+  [ "$path" = lib.u ] || tr / - <<< "${path%.u}-"
 }
 
 write_types() {
@@ -67,7 +67,7 @@ write_types() {
     cat ${folder[$crate]}/$file
   done | awk -f $here/types.awk
   grep -svE '^(from|use) ' $here/stand-ins/$crate/types.antt || true
-  constants '' compiler/limits/src/lib.rt > /dev/null
+  constants '' compiler/limits/src/lib.u > /dev/null
   while read -r _ _ file; do
     constants "$(prefix $file)" ${folder[$crate]}/$file
   done < <(grep "^$crate constants " $here/sources)

@@ -7,7 +7,7 @@
 set -euo pipefail
 
 rattle=$(realpath -s "$RATTLE")
-core=$(realpath -s "$(dirname "$0")/../../library/core/src/lib.rt")
+core=$(realpath -s "$(dirname "$0")/../../library/core/src/lib.u")
 mkdir -p "$1"
 cd "$1"
 "$rattle" interface --library-crates core --crate-name core --output core.rti \

@@ -57,7 +57,7 @@ These say less than their names may suggest:
 - Any function may run out of stack, and most may run out of heap or never end.
 - A function of the command line that its crate's `specs/Allows.antt` lists as `unrestricted` may do any IO, or exit. Most of those start threads or reach AnTT. So may `rattle`'s `main`, all of `bootstrap` and `listing`, and the functions of `known-logic` that read files. The others, and `Disk::read` in `files`, make only the system calls that their table names, on any file, beside those for memory and for a panic's message.
 - The code that fills the executable's file is proved for a file under a claim, if the file starts empty, isn't opened to append, and gets no other writes, and Linux acts as [`Writes`](../compiler/cli/sparse/specs/Writing.antt) says. `rattle`'s own file is under no claim, so this rests on its making the same calls. A verdict with `--image` isn't tied to its bytes in this way.
-- Each call of AnTT, and each drop of a value that it holds, is assumed to return or abort. [The facade](../compiler/antt/src/facade.rt) lists them all, and a proof that a function of ours ends may rest on them. A thread that Linux refuses to start may abort or never end.
+- Each call of AnTT, and each drop of a value that it holds, is assumed to return or abort. [The facade](../compiler/antt/src/facade.u) lists them all, and a proof that a function of ours ends may rest on them. A thread that Linux refuses to start may abort or never end.
 - The axioms on AnTT's handles cover any address, so the real AnTT doesn't strictly meet them. A proof can't forge a handle.
 - Reading a file may never end.
 - A few public functions never panic only if a method that the caller gives them never does, or if a length fits half a word.
