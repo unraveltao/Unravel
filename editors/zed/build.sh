@@ -25,7 +25,8 @@ for q in "$queries"/*.scm; do
     tree-sitter query "${parser[@]}" "$q" "${files[@]}" > /dev/null
 done
 matches=$(tree-sitter query "${parser[@]}" "$queries/runnables.scm" "${files[@]}" "$out/not-entry.u")
-[[ $(grep -c ' - run,' <<< "$matches") == 4 ]] || { echo "$matches" >&2; exit 1; }
+[[ $(grep -c ' - run,.*text: `main`' <<< "$matches") == 4 ]] || { echo "$matches" >&2; exit 1; }
+[[ $(grep -c ' - run,.*text: `ensures`' <<< "$matches") == 2 ]] || { echo "$matches" >&2; exit 1; }
 if tree-sitter query "${parser[@]}" "$queries/runnables.scm" "$out/not-entry.u" | grep ' - run,'; then
     echo 'Unexpected run marker outside a top-level main' >&2
     exit 1

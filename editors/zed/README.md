@@ -8,12 +8,38 @@ The runner preserves the program's exit code, so a program returning 42 will
 show a nonzero task status. The example in `examples/hello-world` returns 0.
 
 The extension registers a dedicated structural Tree-sitter grammar, highlighting
-(including contracts), outline, indentation and a tagged language task. It
-doesn't provide a language server, full syntax validation or proof checking.
+(including contracts), outline, indentation and a tagged language task. The
+[Unravel language server](../lsp/README.md) supplies local suggestions, hover,
+definition lookup and live diagnostics. Type part of a function name and use
+Tab to accept a suggestion. If an already-open project has no diagnostics
+after an extension update, reopen it or use Zed's restart language server action.
 The task runs trusted local programs with `--unproved`, core and std. File paths
 must be accessible to Ubuntu and cannot contain commas, a compiler delimiter.
 The task uses WSLENV for the source path and executes in the source's directory.
 Only one program can run at a time per toolchain. A compile error stops execution.
+
+## Verify a contract
+
+In a top-level main function, the triangle beside `ensures` is the **Verify**
+task. The triangle beside `fn main` is still **Run**. Save all sibling modules
+before either action. The verify task runs a local Bazel build with one job,
+using the actual package on disk. It doesn't run the resulting program.
+It never uploads source or starts GitHub Actions.
+
+The trusted packages registered in `verify.sh` are
+[`unravel_verified`](../../rattle/examples/unravel_verified/src/main.u)
+and [`unravel_rejected`](../../rattle/examples/unravel_rejected/src/main.u).
+The second deliberately fails. Other files with a main postcondition can
+show the marker, but the task refuses them without an explicit Bazel mapping.
+A successful fast run is not a proof. A failed build alone is not evidence of
+a false contract. Check the reported proof goal.
+
+Install the [proof prerequisites](../../rattle/README.md#getting-started)
+before using Verify. Cold builds can exceed a small WSL VM's memory even
+at one job. On this machine, use the existing manual CI workflow for the
+full proof examples. To check a label locally without starting the proof,
+run `ZED_FILE="$PWD/rattle/examples/unravel_verified/src/main.u" bash editors/zed/verify.sh --query`
+from the checkout root under WSL.
 
 ## Build and install
 
@@ -23,7 +49,8 @@ Only one program can run at a time per toolchain. A compile error stops executio
    From the repository root run `bash editors/zed/build.sh`. This generates the
    parser, checks example parses, query syntax and entry-point detection, then
    compiles `rattle/build/zed-unravel/unravel.wasm`.
-3. In Windows PowerShell from the same checkout run `./editors/zed/install.ps1`.
+3. Follow the [server setup](../lsp/README.md) and run `bash editors/lsp/build.sh` in WSL.
+4. In Windows PowerShell from the same checkout run `./editors/zed/install.ps1`.
    This copies the local prebuilt package into Zed's per-user extension folder.
    It refuses to overwrite an existing install. The language task references
    this checkout's `editors/zed` directory. Keep it in place. Reopen the file if

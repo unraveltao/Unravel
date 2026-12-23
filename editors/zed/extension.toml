@@ -1,9 +1,9 @@
 id = "unravel"
 name = "Unravel"
-version = "0.1.0"
+version = "0.2.0"
 schema_version = 1
 authors = ["Unravel contributors"]
-description = "Unravel source, contracts and local execution via WSL."
+description = "Unravel source, contracts and local language server and execution via WSL."
 repository = "https://github.com/unraveltao/Unravel"
 languages = ["languages/unravel"]
 
@@ -12,3 +12,10 @@ languages = ["languages/unravel"]
 repository = "file://."
 rev = "HEAD"
 path = "editors/zed"
+
+[lib]
+kind = "Rust"
+version = "0.7.0"
+
+[language_servers.unravel-lsp]
+languages = ["Unravel"]
