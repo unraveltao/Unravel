@@ -93,7 +93,7 @@ MIT or Apache-2.0. Copyright (c) The Rust Project Contributors. See third_party/
 - library/core/src/slice/sort follows its ipnsort and driftsort, and library/std/src/slice/cached_keys.rt
   its sort by cached keys. The former do so by way of the earlier Rattle's sorts, some of which were written
   after reading its source at commit 76af58f665c5.
-- library/os/src/lock.rt and lock/ follow its futex mutex.
+- library/os/src/lock.u and lock/ follow its futex mutex.
 - In BTreeMap and BTreeSet, entries, `append`, the set operations, and the iterators' `last`, `min` and
   `max` follow its B-tree.
 - A float is shown with the digits that its Dragon4 chooses.
@@ -498,7 +498,7 @@ See third_party/rust.
   compiler/backend/abi/tables/src/stubs.rt, compiler/backend/bodies/src/bodies.rt,
   compiler/backend/passes/quick-specialize/lemmas/Terms/Plain.antt, compiler/base/src, compiler/base/walk/src,
   compiler/body/specs/Syntax.antt, compiler/body/src, compiler/borrowck/specs/Moves.antt,
-  compiler/borrowck/src, compiler/cli/src/messages.rt, compiler/elaborate/src, compiler/engine/src,
+  compiler/borrowck/src, compiler/cli/src/messages.u, compiler/elaborate/src, compiler/engine/src,
   compiler/engine/src/update.rt, compiler/interpreter/src, compiler/limits/src/lib.rt,
   compiler/lower/order/src/simple.rt, compiler/lower/specs/BuiltIns.antt, compiler/mir/src,
   compiler/pool/parallel/src/lib.rt, compiler/proving/descriptions/src/generics/lives.rt,
@@ -709,7 +709,7 @@ MIT or Apache-2.0. See third_party/allocator-api2.
 
 annotate-snippets 0.12.18
 MIT or Apache-2.0. See third_party/annotate-snippets.
-- Follows: compiler/cli/src/render.rt.
+- Follows: compiler/cli/src/render.u.
 
 Arm's optimized routines
 See third_party/arm-optimized-routines.

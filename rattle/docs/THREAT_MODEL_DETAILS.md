@@ -221,7 +221,7 @@ These are rarer:
 
 Some files, including parts of the logic and the specs, are symbolic links into a `third_party` folder. Each is trusted, and hashed, as the file at the link's place, so unpack the source with a tool that keeps links.
 
-We assume that nobody can find two inputs with one SHA-256 hash, since AnTT's cache and the list of the logic's libraries go by it. In places the cache also goes by shorter hashes, which are easier to make collide. An item's id is a weak hash of its path, and a verdict doesn't trust it. A theorem lists every item's path that its step hashed, and a verdict [refuses two with one id](../compiler/cli/rattle/src/ids.rt) among those and its own. A few ids are fixed or computed numbers, such as an instance's, and those have checks of their own.
+We assume that nobody can find two inputs with one SHA-256 hash, since AnTT's cache and the list of the logic's libraries go by it. In places the cache also goes by shorter hashes, which are easier to make collide. An item's id is a weak hash of its path, and a verdict doesn't trust it. A theorem lists every item's path that its step hashed, and a verdict [refuses two with one id](../compiler/cli/rattle/src/ids.u) among those and its own. A few ids are fixed or computed numbers, such as an instance's, and those have checks of their own.
 
 A build with no verdict has only each pass's own checks, and so does a library's theorem against its dependencies. An audit found several ways round those with crafted names, and more may remain.
 

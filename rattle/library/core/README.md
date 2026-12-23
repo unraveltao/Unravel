@@ -4,7 +4,7 @@ The library that every crate gets: what the language needs, and whatever needs n
 
 ## Big ideas
 
-- **It is ordinary Rattle.** Only `src/intrinsics.rt` and `src/operations.rt` have no bodies, and each call there becomes one operation of MIR. The second is public, and all of it is `unsafe`.
+- **It uses ordinary Unravel code.** Only `src/intrinsics.u` and `src/operations.u` have no bodies, and each call there becomes one operation of MIR. The second is public, and all of it is `unsafe`.
 - **Unsafe code states what it owns.** A type does so in `impl Owns`, and a function in its starred clauses.
 - **An `Allocator` lends each block and issues one right to free it,** for that address, size and alignment. `specs/Lemmas/Unsafe/Allocator/Safety.antt` proves what that rules out, such as a use after free. Nobody can forge a right as long as the impl keeps its ledger hidden, as the heap does. Privacy alone doesn't ensure that: a client with a constant `arena::Bump` is told what its private ledger owns, though we know no way to forge a right from that. A handle with no lifetime lends for good, so dropping it can't reclaim blocks. `reallocate` trades a block and its right for ones of another size, with the bytes that fit. By default it copies, and `allocate_zeroed` writes its zeros. Only a crate's `Allows.antt` can limit one that is inherited.
 

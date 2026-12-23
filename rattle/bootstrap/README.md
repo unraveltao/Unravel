@@ -7,6 +7,20 @@ uses AnTT to compile the first stage without a prebuilt Rattle or Unravel
 executable. The compiler can then compile its own source. The separate
 native-source check below exercises the migration to `.u`.
 
+## Native source migration
+
+The shared command line, bootstrap entry point and full CLI use `.u`.
+The migration also covers the core and std preludes, their language hooks,
+intrinsics, core operations and the os modules under the existing `lib.rt`
+root. Bazel and the bootstrap generate `.u` for the assembly listings,
+logic hashes and compiler source hash.
+
+Migrate only one copy of each module. The loader rejects a `.u` file
+beside a competing `.rt`, `.rs` or `mod.rs` source. The optional
+given-compiler bootstrap makes a private `.rt` view under
+`build/stage1/seed-inputs` for older compilers. Stage 2 and later read
+the real source paths. Source mode starts with AnTT and skips this view.
+
 ## Check the small compiler with native sources
 
 From a trusted Git checkout on Linux, with the full compiler installed at
@@ -20,8 +34,10 @@ Set `ANTT` to select another trusted AnTT binary. Use a Linux filesystem
 for `TMPDIR` with room for the snapshot and both builds. The script keeps
 the directory it prints, including the revision, crate list and both binaries.
 It uses GNU tar to convert tracked `.rt` paths under `src/` and their symlink
-targets in an isolated archive of HEAD. Uncommitted source edits are excluded.
-The generated assembly table and compiler source hash still use `.rt`.
+targets in an isolated archive of HEAD. To test a different revision or Git
+tree, pass its ID as the last argument. Edits outside the chosen tree are
+excluded. The check requires every crate root in the snapshot to use `.u`,
+including generated roots. It never renames files in your checkout.
 
 The installed compiler builds the small bootstrap CLI. That CLI rebuilds
 itself serially from the same inputs. The check compares the two executables
@@ -41,6 +57,38 @@ SHA-256 `cfa178aad08d37947d946f0b75f125325367e6f17d7db4a9c2406ddc0cdc512c`.
 The second one built [the example](../../examples/unravel-first/main.u),
 which returned 42. This is a historical result. The hash can change as
 the source tree, filenames or toolchain change.
+
+## Build the full development compiler from native sources
+
+```sh
+bash rattle/bootstrap/native-check.sh --full
+```
+
+This mode builds the complete CLI once with the installed Unravel compiler.
+It uses one job, baseline code generation and a Rust runtime with LTO off.
+The snapshot uses the pinned Rust toolchain and requires the
+`x86_64-unknown-linux-musl` target and cached Cargo dependencies. To fetch
+them first, run `(cd antt && rustup target add x86_64-unknown-linux-musl && cargo fetch --locked)`.
+The new executable stays in the printed workspace at `rattle/build/unravel`.
+The script runs a Hello World smoke test with the snapshot's native library
+sources and `--unproved`. For the release comparison, use the source
+bootstrap below. Neither native check replaces the installed compiler.
+
+### Development build check (2026-12-23)
+
+With the installed Unravel seed from the [seed build](https://github.com/unraveltao/Unravel/actions/runs/51318003629),
+the two small builds each used 76 native roots and produced identical
+executables (SHA-256 `c8a75bb10328bd6f5e9f6bf8086518ccb5248d1dc708d7837f3856674b9232f9`).
+The example returned 42.
+
+The full CLI was also built from 209 native roots in a Linux x86-64
+snapshot. The steps were run individually, reusing the Rust image after
+matching the generated shims and imports against a mixed-source build.
+This CLI compiled the native standard library and the Hello World example.
+The program printed `Hello, world!`. The mixed-source CLI built a two-file
+program that returned 42. Both runs used `--unproved`. These checks cover
+module loading, compilation and execution. They do not establish a
+seedless bootstrap, release-stage equality or a proof of the executables.
 
 ## Stages
 

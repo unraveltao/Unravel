@@ -2,7 +2,7 @@
 
 Code that follows a raw pointer is proved by hand in separation logic, as is [some safe code](../compiler/proving/derivation/README.md#when-you-prove-by-hand). A script steps through the function's MIR, the compiler's intermediate code, and tracks the memory that it owns. This page assumes [the guide](GUIDE.md) and some AnTT.
 
-[This program](../tests/programs/operations/src/main.rt) writes a byte through one pointer, and reads it through another. Each function that it calls is [one operation of MIR](../library/core/src/operations.rt).
+[This program](../tests/programs/operations/src/main.rt) writes a byte through one pointer, and reads it through another. Each function that it calls is [one operation of MIR](../library/core/src/operations.u).
 
 ```rattle
 fn main() -> u8

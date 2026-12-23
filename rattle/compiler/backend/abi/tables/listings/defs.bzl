@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: generate native .u crate roots.
 
 """Makes a crate from the text that an antt definition computes."""
 
@@ -17,7 +18,7 @@ cat {header} > {out}
 
 def _printed_impl(ctx):
     library = ctx.attr.library[AnttLibraryInfo]
-    out = ctx.actions.declare_file("src/lib.rt")
+    out = ctx.actions.declare_file("src/lib.u")
 
     ctx.actions.run_shell(
         command = _COMMAND.format(

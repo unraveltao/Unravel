@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: include both native extensions.
 
 # Fails if the library has an intrinsic that the reference lacks, or the reference has an intrinsic
 # that the backend lacks. It compares only names. Of std's system calls the reference has
@@ -12,7 +13,7 @@ lang=reference/src/Encoding/Lang.antt vectors=reference/src/Encoding/Vectors.ant
 backend=bootstrap/backend/src
 
 intrinsics() {
-  grep -RhoE --include='*.rt' '#\[intrinsic = "\w+' library/{core,os,std}/src | cut -d '"' -f 2 | sort -u
+  grep -RhoE --include='*.rt' --include='*.u' '#\[intrinsic = "\w+' library/{core,os,std}/src | cut -d '"' -f 2 | sort -u
 }
 
 gaps() {

@@ -1,12 +1,13 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: generate native .u crate roots.
 
 load("//bazel:rules.bzl", "rattle_library")
 
 genrule(
     name = "source",
     srcs = ["//compiler/cli:source_hash"],
-    outs = ["src/lib.rt"],
+    outs = ["src/lib.u"],
     cmd = "$(location quote.sh) < $< > $@",
     tools = ["quote.sh"],
 )

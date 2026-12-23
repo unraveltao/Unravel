@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: include native .u modules in test inputs.
 
 load("//bazel:rules.bzl", "rattle_library")
 
@@ -19,7 +20,7 @@ rattle_library(
 
 filegroup(
     name = "sources",
-    srcs = glob(["src/**/*.rt"]),
+    srcs = glob(["src/**/*.rt", "src/**/*.u"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
 

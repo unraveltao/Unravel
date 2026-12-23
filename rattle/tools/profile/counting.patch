@@ -297,10 +297,10 @@ index da9cf2f62..d8dfd907d 100644
  pub mod checked;
 +pub mod counts;
  mod diagnostics;
-diff --git a/compiler/cli/rattle/src/main.rt b/compiler/cli/rattle/src/main.rt
+diff --git a/compiler/cli/rattle/src/main.u b/compiler/cli/rattle/src/main.u
 index f444e945b..448bf41b6 100644
---- a/compiler/cli/rattle/src/main.rt
-+++ b/compiler/cli/rattle/src/main.rt
+--- a/compiler/cli/rattle/src/main.u
++++ b/compiler/cli/rattle/src/main.u
 @@ -62,2 +62,33 @@ fn run() -> Result<(), String>
      let words: Vec<String> = words.skip(1).collect();
 +    counted(words)

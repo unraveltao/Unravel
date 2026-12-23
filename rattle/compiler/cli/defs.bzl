@@ -33,9 +33,13 @@ def all_sources(name, crate, leaving_out = []):
     It doesn't depend on `crate` or on `leaving_out`, so those can depend on the hash.
     """
     left_out = [native.package_relative_label(label) for label in leaving_out]
+    # Either extension can disappear as an individual package migrates.
+    sources = native.glob(["src/**/*.rt", "src/**/*.u"], allow_empty = True)
+    if not sources:
+        fail("no compiler sources in " + native.package_name())
     _sources(
         name = name,
-        srcs = native.glob(["src/**/*.rt", "src/**/*.u"]),
+        srcs = sources,
         visibility = ["//compiler/cli:__pkg__"],
         deps = [dep for dep in native.existing_rule(crate)["deps"] if native.package_relative_label(dep) not in left_out],
     )

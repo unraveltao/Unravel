@@ -36,7 +36,7 @@ bootstrap/mounts/generate.sh
 
 echo "Stage 1"
 if [ "$given" ]; then
-  compile "$given" build/stage1 compiler/cli/bootstrap
+  compile_with_seed "$given" build/stage1
   link "$given" build/stage1 bootstrap
 else
   compile_with_antt build/stage1/bootstrap

@@ -23,7 +23,13 @@ name() {
 
 # The file of a crate's root module. A generated one is under build/.
 root() {
-  ls "${1%:*}"/src/{lib,main}.{rt,u} "build/${1%:*}"/src/lib.{rt,u} 2> /dev/null || true
+  local generated="build/${1%:*}/src/lib"
+  # Ignore an old generated lib.rt left behind by a pre-migration build.
+  if [[ -f $generated.u ]]; then
+    echo "$generated.u"
+  else
+    ls "${1%:*}"/src/{lib,main}.{rt,u} "$generated.rt" 2> /dev/null || true
+  fi
 }
 
 dependencies() {
@@ -68,18 +74,24 @@ generate_sources() {
   {
     cat compiler/backend/abi/tables/listings/line.rt
     antt nf --whole --no-cache compiler/backend/abi/tables/assembly/src/Print.antt text | tr -d '"'
-  } > build/compiler/backend/abi/tables/listings/src/lib.rt
-  hash_logic | compiler/proving/logic-hashes/quote.sh > build/compiler/proving/logic-hashes/src/lib.rt
-  hash_compiler | compiler/cli/source-hash/quote.sh > build/compiler/cli/source-hash/src/lib.rt
+  } > build/compiler/backend/abi/tables/listings/src/lib.u
+  hash_logic | compiler/proving/logic-hashes/quote.sh > build/compiler/proving/logic-hashes/src/lib.u
+  hash_compiler | compiler/cli/source-hash/quote.sh > build/compiler/cli/source-hash/src/lib.u
 }
 
 # Every stage puts this hash in the files that it writes.
 hash_compiler() {
-  local crate folders=()
+  local crate file sources=()
   for crate in $(crates compiler/cli/rattle | grep -v cli/source-hash); do
-    folders+=("$(dirname "$(root "$crate")")")
+    file=$(root "$crate")
+    [[ -f $file ]] || { echo "Missing or ambiguous source: $crate" >&2; return 1; }
+    if [[ $file == build/* ]]; then
+      sources+=("$file")
+    else
+      sources+=("${file%/*}")
+    fi
   done
-  bazel/hash_sources.sh $(find "${folders[@]}" \( -name '*.rt' -o -name '*.u' \))
+  bazel/hash_sources.sh $(find "${sources[@]}" \( -name '*.rt' -o -name '*.u' \))
 }
 
 # The license header of a file of the model of x86, if it has one. The locks' sums leave it out, so it has only comments.
@@ -181,6 +193,28 @@ compile() {
   for job in "${jobs[@]}"; do wait "$job"; done
 }
 
+# A pre-Unravel compiler looks for .rt children even when given a .u root.
+# Give only that first compiler a private copy. The source hash and all later
+# stages use the original paths. The compiler is already an absolute path.
+compile_with_seed() (
+  local compiler=$1 stage=$PWD/$2 crate src inputs=()
+  while read -r crate; do
+    src=$(root "$crate")
+    [[ -f $src ]] || { echo "Missing or ambiguous source: $crate" >&2; exit 1; }
+    inputs+=("${crate%:*}/BUILD.bazel")
+    if [[ $src == build/* ]]; then
+      inputs+=("$src")
+    else
+      inputs+=("${src%/*}")
+    fi
+  done < <(crates compiler/cli/bootstrap)
+  mkdir "$stage/seed-inputs"
+  tar -chf - "${inputs[@]}" |
+    tar --keep-old-files --transform='s/\.u$/.rt/' -xf - -C "$stage/seed-inputs"
+  cd "$stage/seed-inputs"
+  compile "$compiler" "$stage" compiler/cli/bootstrap
+)
+
 # compile_with_prover COMPILER FOLDER. It also writes the two files that the image needs.
 compile_with_prover() {
   compile "$@" compiler/cli/rattle
@@ -227,7 +261,7 @@ build_image() {
   cp build/stage2/{antt.shims,rattle.imports} $workspace
   env -i -C ../antt PATH="$PATH" HOME="$HOME" ${CARGO_HOME:+"CARGO_HOME=$CARGO_HOME"} ${RUSTUP_HOME:+"RUSTUP_HOME=$RUSTUP_HOME"} \
     RUSTFLAGS="$RUSTFLAGS" RUSTC_WRAPPER="$RUSTC_WRAPPER" \
-    cargo rustc --release --offline --target $musl --target-dir "$CARGO_TARGET_DIR" \
+    cargo rustc --release --offline --target $musl --target-dir "$CARGO_TARGET_DIR" "$@" \
     --manifest-path "$PWD/$workspace/Cargo.toml" --bin image -- -Lnative=. -Clink-arg=--build-id=sha1
   require_same_crates $workspace/Cargo.lock
 }
