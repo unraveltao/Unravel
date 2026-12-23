@@ -36,7 +36,18 @@ bazel build //examples/unravel_rejected:unravel_rejected  # expected failure on 
 bazel test //compiler/driver/tests:driver_tests_run
 ```
 
-These are the planned full-toolchain acceptance checks. Their outcomes will be reported only after execution.
+The [seed-bootstrap acceptance run (2026-12-23)](https://github.com/unraveltao/Unravel/actions/runs/51318003629) passed. Its stage-4 and stage-5 executables were byte-identical. The native `.u` positive example proved and returned 42, the false postcondition was rejected with the concrete result 42, and the driver suite reported 66 passing tests and zero failures. The generated compiler's SHA-256 was `1e043ff26772e3bce58ad1fcd8f8a0d5eccf6abdf8fb74f5d75545d0db9840ee`. This is the given-compiler bootstrap result; the independent full-source bootstrap is tracked by [the source-mode run](https://github.com/unraveltao/Unravel/actions/runs/51315214158).
+
+The installed complete compiler also built the first two native source files locally, and the resulting executable returned 42. A cold local proof run on a 7.7 GiB WSL virtual machine with 2 GiB swap was interrupted when swap approached capacity during core-library proof checking. Use the cloud workflow for cold proof builds on memory-constrained machines.
+
+From the repository root, with the built compiler installed:
+
+```sh
+./unravel build --unproved --threads 2 --crate-name app --output /tmp/unravel-full-first \
+    --library-crates core core=rattle/library/core/src/lib.rt app=examples/unravel-first/main.u,core
+/tmp/unravel-full-first
+echo $?  # observed 42
+```
 
 ## Attribution
 
