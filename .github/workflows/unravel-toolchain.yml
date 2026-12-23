@@ -3,12 +3,21 @@ name: Build and verify Unravel
 
 on:
   workflow_dispatch:
+    inputs:
+      bootstrap_mode:
+        description: "Full source bootstrap or reproducible upstream compiler seed"
+        type: choice
+        required: true
+        default: source
+        options:
+          - source
+          - seed
 
 permissions:
   contents: read
 
 concurrency:
-  group: unravel-toolchain
+  group: unravel-toolchain-${{ inputs.bootstrap_mode }}
   cancel-in-progress: false
 
 jobs:
@@ -16,6 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
+      BOOTSTRAP_MODE: ${{ inputs.bootstrap_mode }}
       JOBS: "3"
       JOB_MEMORY: "4"
       CARGO_BUILD_JOBS: "2"
@@ -47,17 +57,33 @@ jobs:
           sudo swapon /mnt/unravel-ci/swapfile
           free -h
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential musl-tools
+          sudo apt-get install -y --no-install-recommends build-essential musl-tools zstd
           git archive "$GITHUB_SHA" | tar -xf - -C /mnt/unravel-ci/src
           cd /mnt/unravel-ci/src/antt
           rustup target add x86_64-unknown-linux-musl
           rustc --version
-      - name: Bootstrap from source
+      - name: Fetch reproducible upstream seed
+        if: inputs.bootstrap_mode == 'seed'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=/mnt/unravel-ci/seed.tar.zst
+          curl --fail --location --retry 3 --output "$archive" https://github.com/CS21B043/rattle-bench/releases/download/rattle-3237c1496/rattle-3237c1496-x86_64-linux.tar.zst
+          echo "05c736b843a8db2713e532f3c047bb35ba4d3f7d05e24341dc5c36dc4b74af8d  $archive" | sha256sum -c -
+          tar --zstd -xOf "$archive" rattle-3237c1496-x86_64-linux/rattle > /mnt/unravel-ci/upstream-seed
+          echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /mnt/unravel-ci/upstream-seed" | sha256sum -c -
+          chmod 755 /mnt/unravel-ci/upstream-seed
+      - name: Bootstrap Unravel
         shell: bash
         run: |
           set -euo pipefail
           cd /mnt/unravel-ci/src/rattle
-          ./bootstrap.sh 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
+          case "$BOOTSTRAP_MODE" in
+            source) seed=() ;;
+            seed) seed=(/mnt/unravel-ci/upstream-seed) ;;
+            *) echo "Unknown bootstrap mode: $BOOTSTRAP_MODE" >&2; exit 2 ;;
+          esac
+          ./bootstrap.sh "${seed[@]}" 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
           cmp build/stage4/rattle build/stage5/rattle
           cmp build/unravel build/rattle
       - name: Package compiler and proof checker
@@ -72,6 +98,7 @@ jobs:
           git ls-files -z | grep -zE '(^|/)(LICENSE[^/]*|NOTICE[^/]*|COPYING[^/]*)$' |
             tar --null --dereference -cf "$package/third-party-notices.tar" -T -
           printf '%s\n' "$GITHUB_SHA" > "$package/source-commit.txt"
+          printf '%s\n' "$BOOTSTRAP_MODE" > "$package/bootstrap-mode.txt"
           (
             cd "$package"
             sha256sum bin/unravel bin/antt > SHA256SUMS

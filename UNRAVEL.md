@@ -25,7 +25,7 @@ The complete compiler can be built using [the original bootstrap instructions](r
 
 ## Complete compiler and verification
 
-The manual [Build and verify Unravel workflow](.github/workflows/unravel-toolchain.yml) is intended for the free x86-64 GitHub-hosted Linux runner on this public repository. The build uses the original source bootstrap and requires equal stage-4 and stage-5 compiler binaries. A separate verification job builds and executes the native `.u` example, rejects the deliberately false contract, and runs the module loader regression tests. The workflow uploads the built compiler, AnTT proof checker, source revision, SHA-256 manifest, license notices and logs.
+The manual [Build and verify Unravel workflow](.github/workflows/unravel-toolchain.yml) is intended for the free x86-64 GitHub-hosted Linux runner on this public repository. The default `source` mode uses the original source bootstrap. The optional `seed` mode verifies the SHA-256 of an independently reproduced upstream compiler from commit `3237c1496`, then uses the documented given-compiler bootstrap. Both modes require equal stage-4 and stage-5 compiler binaries and record which bootstrap mode produced the artifact. A separate verification job builds and executes the native `.u` example, rejects the deliberately false contract, and runs the module loader regression tests. The workflow uploads the built compiler, AnTT proof checker, source revision, SHA-256 manifest, license notices and logs.
 
 When the complete compiler is available at `rattle/build/rattle` (the historical internal Bazel path) and `rattle/build/unravel`, the same acceptance checks can be run locally with the upstream-pinned Bazel version:
 
