@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 mod diagnostics;
+mod proof;
 use antt_lsp::{read_message, write_message};
 use serde_json::{Value, json};
 use std::{
@@ -10,16 +11,17 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+use unravel_lsp::modules::{Snapshot, same_file};
 
 struct Document {
-    text: Arc<str>,
+    snapshot: Arc<Snapshot>,
     version: i64,
     due: Option<Instant>,
 }
 
 enum Event {
     Input(Value),
-    Checked(String, Arc<str>, Vec<Value>),
+    Checked(String, Arc<Snapshot>, Vec<Value>),
     Closed(io::Result<()>),
 }
 
@@ -42,7 +44,35 @@ fn publish(uri: &str, version: i64, diagnostics: Vec<Value>) -> io::Result<()> {
     )
 }
 
+fn refresh(
+    parser: &mut tree_sitter::Parser,
+    docs: &mut HashMap<String, Document>,
+    uri: &str,
+    text: Arc<str>,
+    version: i64,
+) {
+    let snapshot = Snapshot::load(parser, uri, text, |other| {
+        docs.iter()
+            .find(|(key, _)| same_file(key, other))
+            .map(|(_, doc)| doc.snapshot.text.clone())
+    });
+    docs.insert(
+        uri.into(),
+        Document {
+            snapshot: Arc::new(snapshot),
+            version,
+            due: Some(Instant::now() + Duration::from_millis(350)),
+        },
+    );
+}
+
 fn main() -> io::Result<()> {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == "--proof-package")
+    {
+        return proof::run();
+    }
     let project = PathBuf::from(
         std::env::args_os()
             .nth(1)
@@ -77,7 +107,7 @@ fn main() -> io::Result<()> {
                 let doc = docs.get_mut(&uri).unwrap();
                 doc.due = None;
                 running = true;
-                let (tx, text, project) = (tx.clone(), doc.text.clone(), project.clone());
+                let (tx, text, project) = (tx.clone(), doc.snapshot.clone(), project.clone());
                 thread::spawn(move || {
                     let errors = diagnostics::check(&project, &text);
                     let _ = tx.send(Event::Checked(uri, text, errors));
@@ -91,7 +121,7 @@ fn main() -> io::Result<()> {
                 running = false;
                 if !shutdown
                     && let Some(doc) = docs.get(&uri)
-                    && Arc::ptr_eq(&doc.text, &text)
+                    && Arc::ptr_eq(&doc.snapshot, &text)
                 {
                     publish(&uri, doc.version, errors)?;
                 }
@@ -120,7 +150,7 @@ fn main() -> io::Result<()> {
                     Ok(
                         json!({"serverInfo":{"name":"unravel-lsp","version":env!("CARGO_PKG_VERSION")},
                         "capabilities":{"positionEncoding":"utf-16","textDocumentSync":1,
-                        "completionProvider":{},"hoverProvider":true,"definitionProvider":true}}),
+                        "completionProvider":{"triggerCharacters":[":"]},"hoverProvider":true,"definitionProvider":true}}),
                     )
                 }
                 _ if !initialized => Err((-32002, "Server not initialized")),
@@ -136,7 +166,7 @@ fn main() -> io::Result<()> {
                     {
                         Ok(unravel_lsp::query(
                             &mut parser,
-                            &doc.text,
+                            &doc.snapshot,
                             uri,
                             method,
                             &params["position"],
@@ -174,14 +204,22 @@ fn main() -> io::Result<()> {
                 if method == "textDocument/didChange" && docs[uri].version >= version {
                     continue;
                 }
-                docs.insert(
-                    uri.into(),
-                    Document {
-                        text: Arc::from(text),
-                        version,
-                        due: Some(Instant::now() + Duration::from_millis(350)),
-                    },
-                );
+                refresh(&mut parser, &mut docs, uri, Arc::from(text), version);
+            } else if method != "textDocument/didClose" {
+                continue;
+            }
+            let dependents: Vec<_> = docs
+                .iter()
+                .filter(|(_, doc)| {
+                    doc.snapshot
+                        .modules
+                        .values()
+                        .any(|module| same_file(&module.uri, uri))
+                })
+                .map(|(key, d)| (key.clone(), d.snapshot.text.clone(), d.version))
+                .collect();
+            for (key, source, version) in dependents {
+                refresh(&mut parser, &mut docs, &key, source, version);
             }
         }
     }

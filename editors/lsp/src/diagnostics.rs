@@ -6,8 +6,9 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
+use unravel_lsp::modules::Snapshot;
 
-fn compile(project: &Path, src: &str) -> io::Result<std::process::Output> {
+fn compile(project: &Path, doc: &Snapshot) -> io::Result<std::process::Output> {
     let mut child = Command::new("/usr/bin/timeout")
         .args(["-k", "2s", "15s", "/bin/bash", "editors/lsp/check.sh"])
         .current_dir(project)
@@ -17,7 +18,19 @@ fn compile(project: &Path, src: &str) -> io::Result<std::process::Output> {
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()?;
-    let sent = child.stdin.take().unwrap().write_all(src.as_bytes());
+    let mut inputs = std::collections::BTreeMap::new();
+    inputs.insert("__root", &*doc.text);
+    for (name, module) in &doc.modules {
+        if module.available {
+            inputs.insert(name.as_str(), &module.text);
+        }
+    }
+    let sent = {
+        let mut writer = io::BufWriter::new(child.stdin.take().unwrap());
+        serde_json::to_writer(&mut writer, &inputs)
+            .map_err(io::Error::other)
+            .and_then(|()| writer.flush())
+    };
     let output = child.wait_with_output()?;
     if output.status.success() {
         sent?;
@@ -30,11 +43,15 @@ fn notice(message: &str) -> Value {
            "range":LineIndex::new("").range_json(0,0)})
 }
 
-pub fn check(project: &Path, src: &str) -> Vec<Value> {
+pub fn check(project: &Path, doc: &Snapshot) -> Vec<Value> {
+    let src = &doc.text;
     if src.len() > 1024 * 1024 {
         return vec![notice("Live checks support up to 1 MiB.")];
     }
-    let output = match compile(project, src) {
+    if let Some(reason) = &doc.issue {
+        return vec![notice(reason)];
+    }
+    let output = match compile(project, doc) {
         Ok(result) => result,
         Err(e) => return vec![notice(&format!("Cannot start Unravel check: {e}"))],
     };
@@ -55,8 +72,17 @@ pub fn check(project: &Path, src: &str) -> Vec<Value> {
     }
     if report.contains("can't read /src/") {
         return vec![notice(
-            "Live checks cover a single file. Use Run to compile its sibling modules.",
+            "Could not resolve a module. Live checks support direct .u siblings.",
         )];
+    }
+    if let Some(place) = report
+        .lines()
+        .find_map(|s| s.trim().strip_prefix("--> /src/"))
+    {
+        return vec![notice(&format!(
+            "Dependency {place}: {}",
+            report.lines().next().unwrap_or_default()
+        ))];
     }
     let reason = report
         .lines()
@@ -73,7 +99,7 @@ fn parse(src: &str, report: &str) -> Vec<Value> {
         let Some(msg) = lines.next().and_then(|s| s.strip_prefix("error: ")) else {
             continue;
         };
-        let Some(location) = lines.find_map(|s| s.trim().strip_prefix("--> /src/main.u:")) else {
+        let Some(location) = lines.find_map(|s| s.trim().strip_prefix("--> /src/__root.u:")) else {
             continue;
         };
         let Some((row, col)) = location.split_once(':') else {

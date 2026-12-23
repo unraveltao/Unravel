@@ -20,26 +20,45 @@ Only one program can run at a time per toolchain. A compile error stops executio
 
 ## Verify a contract
 
-In a top-level main function, the triangle beside `ensures` is the **Verify**
-task. The triangle beside `fn main` is still **Run**. Save all sibling modules
-before either action. The verify task runs a local Bazel build with one job,
-using the actual package on disk. It doesn't run the resulting program.
-It never uploads source or starts GitHub Actions.
+Save all modules first. The triangle beside `fn main` runs the program.
+Two tasks are registered for `ensures` on a top-level main function. You can
+also search for Unravel in the Zed task picker.
 
-The trusted packages registered in `verify.sh` are
-[`unravel_verified`](../../rattle/examples/unravel_verified/src/main.u)
-and [`unravel_rejected`](../../rattle/examples/unravel_rejected/src/main.u).
-The second deliberately fails. Other files with a main postcondition can
-show the marker, but the task refuses them without an explicit Bazel mapping.
-A successful fast run is not a proof. A failed build alone is not evidence of
-a false contract. Check the reported proof goal.
+- **Check contracts (trial)** checks the application's proof goals against
+  the contracts of its dependencies. It uses the compiler's `.dev` target
+  and the optional Linux toolchain below. It skips linking the proofs, checking
+  static initializers and producing an executable verdict.
+- **Verify executable (full build)** requests the complete Bazel build including
+  the dependency proofs and the verdict. Both tasks run locally with one
+  Bazel job. Neither runs your program or starts GitHub Actions.
+
+The [positive example](../../rattle/examples/unravel_verified/src/main.u)
+and [deliberately false contract](../../rattle/examples/unravel_rejected/src/main.u)
+use their own Bazel targets for full builds. For trials and for full builds
+of other trusted core-only programs, the server
+copies the entry point as `src/main.u` and its direct sibling modules into a new
+ignored `rattle/build/zed-unravel/proof-*/package` folder. It writes a fixed
+build rule and the same automatic proof tactic as the positive example.
+It does not import project build scripts or custom proof files. The copies
+remain on disk for inspection. The [module limits](../lsp/README.md#scope)
+apply. Avoid a sibling named `main.u`, nested modules and std dependencies.
+
+Run skips proofs. Verify can fail because of build errors or resource limits.
+Check the reported proof goal before concluding that a contract is false.
 
 Install the [proof prerequisites](../../rattle/README.md#getting-started)
 before using Verify. Cold builds can exceed a small WSL VM's memory even
-at one job. On this machine, use the existing manual CI workflow for the
-full proof examples. To check a label locally without starting the proof,
-run `ZED_FILE="$PWD/rattle/examples/unravel_verified/src/main.u" bash editors/zed/verify.sh --query`
-from the checkout root under WSL.
+at one job. Use trials during development on a small machine. The manual
+CI workflow covers the two proof examples. To check a saved program from
+the checkout root under WSL, use
+
+```sh
+ZED_FILE="$PWD/rattle/examples/unravel_verified/src/main.u" bash editors/zed/verify.sh --trial
+```
+
+Use `--query` to check only the label or `--plan` to inspect the full build
+actions without proving anything. Omit the flag to run the full proof build.
+Run `bash editors/zed/test-trial.sh` for the positive and negative trial tests.
 
 ## Build and install
 

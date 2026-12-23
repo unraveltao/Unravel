@@ -12,7 +12,19 @@
     "allow_concurrent_runs": false
   },
   {
-    "label": "Unravel: Verify contracts for $ZED_FILENAME",
+    "label": "Unravel: Check contracts (trial) for $ZED_FILENAME",
+    "tags": ["unravel-verify"],
+    "command": "wsl.exe",
+    "args": ["-d", "Ubuntu", "--exec", "bash", "./verify.sh", "--trial"],
+    "cwd": "__UNRAVEL_EDITOR_DIR__",
+    "env": { "WSLENV": "ZED_FILE/p" },
+    "save": "current",
+    "reveal": "always",
+    "hide": "never",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Unravel: Verify executable (full build) for $ZED_FILENAME",
     "tags": ["unravel-verify"],
     "command": "wsl.exe",
     "args": ["-d", "Ubuntu", "--exec", "bash", "./verify.sh"],

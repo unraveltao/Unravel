@@ -1,6 +1,6 @@
 [package]
 name = "unravel-lsp"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 publish = false
 
@@ -9,6 +9,7 @@ antt-lsp = { path = "../../antt/crates/antt-lsp" }
 serde_json = "1.0.150"
 tree-sitter = "0.27.3"
 tree-sitter-language = "0.1"
+url = "2.5"
 
 [build-dependencies]
 cc = "1"
