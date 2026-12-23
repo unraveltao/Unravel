@@ -1,8 +1,9 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: native .u support and fork branding.
 
-# Builds the compiler, as build/rattle.
+# Builds Unravel as build/unravel, with build/rattle retained for the existing Bazel rules.
 #
 #   Stage 0 is antt, which Cargo builds.
 #   Stage 1 is a slow compiler with no prover, which antt builds with the reference and a proved backend.
@@ -21,7 +22,7 @@ cd "$(dirname "$0")"
 source bootstrap/steps.sh
 
 rm -rf build/stage{1..5}
-[ "$given" ] || rm -f build/rattle
+[ "$given" ] || rm -f build/rattle build/unravel
 mkdir -p build/stage{1..5}
 
 # antt trusts its cache, and two builds that share one overwrite each other's modules.
@@ -57,6 +58,7 @@ for stage in 4 5; do
 done
 
 diff --recursive --brief build/stage4 build/stage5
+install build/stage5/rattle build/unravel
 install build/stage5/rattle build/rattle
-echo "Stages 4 and 5 are equal. The compiler is build/rattle, and no theorem covers it."
-sha256sum build/rattle
+echo "Stages 4 and 5 are equal. The compiler is build/unravel, and no theorem covers it."
+sha256sum build/unravel

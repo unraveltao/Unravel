@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: native .u support and fork branding.
 
 # stage0.sh --unproved CRATES OUTPUT: compiles crates to an executable, with nothing but antt.
 #
@@ -71,10 +72,17 @@ texts() { for word; do printf 'text "%s" ∷ ' "$word"; done; echo '[]'; }
 
 # pieces NAME ROOT: lists a crate's files, each with its module's path. A huge line is cut between constants.
 pieces() {
-  local root file count=0
+  local root file count=0 stem module
+  local -A seen=()
   root=$(cd "$(dirname "$manifest")" && realpath -e --no-symlinks "$2")
-  find "${root%/*}" -name '*.rt' -printf '%P\n' | sort | while read -r file; do
-    [ "$file" = "${root##*/}" ] && module= || module=${file%.rt}
+  find "${root%/*}" \( -name '*.rt' -o -name '*.u' \) -printf '%P\n' | sort | while read -r file; do
+    stem=${file%.*}
+    if [[ ${seen[$stem]+found} ]]; then
+      echo "error: more than one native source for module $stem" >&2
+      exit 2
+    fi
+    seen[$stem]=1
+    [ "$file" = "${root##*/}" ] && module= || module=$stem
     awk -v stem="pieces/$1.$((count += 1))." -v module="${module//\// }" '
       function start() { close(out); out = stem (++n); printf "" > out; print out, module }
       BEGIN { start() }

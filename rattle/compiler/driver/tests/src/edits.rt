@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified for Unravel: native .u support and fork branding.
 
 //! Edits after which a session once differed from a clean build.
 
@@ -77,6 +78,20 @@ pub(crate) fn build(session: &mut Session, files: &Memory) -> Result<Vec<u8>, St
     }
     bytes.append(&mut declarations);
     Ok(bytes)
+}
+
+#[test]
+fn an_unravel_module_loads_and_rejects_rival_files() {
+    let mut editor = Editor::new();
+    editor.save(ROOT, "mod inner; fn f() -> u8 { inner::answer() }");
+    editor.save("src/inner.u", "pub fn answer() -> u8 { 42 }");
+    assert!(editor.compiles());
+
+    editor.save(INNER, "pub fn answer() -> u8 { 1 }");
+    assert!(!editor.compiles());
+
+    editor.files.remove(INNER);
+    assert!(editor.compiles());
 }
 
 #[test]

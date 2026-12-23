@@ -1,7 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified for Unravel: native .u support and fork branding.
 
-//! Finding a crate's files. The module `a::b` is in `a/b.rt`, `a/b.rs` or `a/b/mod.rs`, beside the root,
+//! Finding a crate's files. The module `a::b` is in `a/b.u`, `a/b.rt`, `a/b.rs` or `a/b/mod.rs`, beside the root,
 //! unless a `#[path]` says otherwise.
 //!
 //! The files are read before any macro runs. So a `mod name;` in a macro's text is *uncertain*, as is all
@@ -55,7 +56,7 @@ struct Place {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Route {
     ByName,
-    /// A `#[path]` may depend on a condition, so it leads to no `.rt` file.
+    /// A `#[path]` may depend on a condition, so it leads to no native source file.
     ByPath,
     /// By its name, below a `#[path]`.
     BelowPath,
@@ -102,8 +103,8 @@ impl Module {
 
     /// The other names that a submodule's file could have. A load fails if one is taken.
     pub fn rival_paths(&self) -> Vec<String> {
-        let (rt, rs, inner) = names_in(self.place.folder.as_str());
-        let mut names = vec![rt, rs, inner];
+        let (u, rt, rs, inner) = names_in(self.place.folder.as_str());
+        let mut names = vec![u, rt, rs, inner];
         if self.place.route == Route::ByPath || !names.contains(&self.place.path) {
             return Vec::new();
         }
@@ -299,11 +300,11 @@ pub enum LoadError {
     TooLarge,
     /// Its module is declared twice, or has the same hash as another.
     RepeatedId,
-    /// Its module has a `.rs` file too.
+    /// More than one file exists for its module.
     TwoFiles,
     /// It has a `#[path]` that isn't a plain string, or that leaves the folder of the crate's root.
     PathOutside,
-    /// It is a `.rt` file, and a `#[path]` leads to it.
+    /// It is a native source file, and a `#[path]` leads to it.
     PathToContracts,
     /// It is the file of a module inside its own.
     CyclicPath,
@@ -487,7 +488,9 @@ fn locate<F: Files>(files: &F, child: &Child) -> Result<Place, (String, LoadErro
         None => file_in(files, child.folder.as_str())?,
     };
     // A macro could lose a module's contracts, just as it could those in its arguments.
-    if (child.route != Route::ByName || !child.is_certain) && path.as_str().ends_with(".rt") {
+    if (child.route != Route::ByName || !child.is_certain)
+        && (path.as_str().ends_with(".u") || path.as_str().ends_with(".rt"))
+    {
         return Err((path, LoadError::PathToContracts));
     }
     Ok(Place {
@@ -501,17 +504,24 @@ fn locate<F: Files>(files: &F, child: &Child) -> Result<Place, (String, LoadErro
     })
 }
 
-fn names_in(folder: &str) -> (String, String, String) {
+fn names_in(folder: &str) -> (String, String, String, String) {
     (
+        format!("{folder}.u"),
         format!("{folder}.rt"),
         format!("{folder}.rs"),
         format!("{folder}/mod.rs"),
     )
 }
 
-/// A submodule is in a `.rt` file, unless there is only a `.rs` one.
+/// Each submodule has exactly one source file. Both native extensions use the same dialect.
 fn file_in<F: Files>(files: &F, folder: &str) -> Result<String, (String, LoadError)> {
-    let (rt, rs, inner) = names_in(folder);
+    let (u, rt, rs, inner) = names_in(folder);
+    if exists(files, &u)? {
+        if exists(files, &rt)? || exists(files, &rs)? || files.read(&inner).is_ok() {
+            return Err((u, LoadError::TwoFiles));
+        }
+        return Ok(u);
+    }
     // The folder's name may be that of a plain file, so any error counts as there being no `mod.rs`.
     match (exists(files, &rs)?, files.read(&inner).is_ok()) {
         (false, false) => Ok(rt),

@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: native .u support and fork branding.
 
 """Hashes the compiler's source, for the header of each file that it writes."""
 
@@ -10,7 +11,7 @@ def _below(deps):
 
 def _collect_impl(_target, ctx):
     # The bootstrap hashes only these, and a crate's folder can also hold licenses.
-    files = [file for file in getattr(ctx.rule.files, "srcs", []) if file.extension == "rt"]
+    files = [file for file in getattr(ctx.rule.files, "srcs", []) if file.extension in ["rt", "u"]]
     return [_SourcesInfo(files = depset(files, transitive = _below(getattr(ctx.rule.attr, "deps", []))))]
 
 _collect = aspect(implementation = _collect_impl, attr_aspects = ["deps"])
@@ -34,7 +35,7 @@ def all_sources(name, crate, leaving_out = []):
     left_out = [native.package_relative_label(label) for label in leaving_out]
     _sources(
         name = name,
-        srcs = native.glob(["src/**/*.rt"]),
+        srcs = native.glob(["src/**/*.rt", "src/**/*.u"]),
         visibility = ["//compiler/cli:__pkg__"],
         deps = [dep for dep in native.existing_rule(crate)["deps"] if native.package_relative_label(dep) not in left_out],
     )

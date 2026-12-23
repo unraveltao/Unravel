@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified for Unravel: native .u support and fork branding.
 
 //! The wording of errors.
 
@@ -24,12 +25,12 @@ pub fn load_error(path: &str, error: &LoadError) -> String {
             "the module in {path} is declared twice, or its path has the same hash as another's"
         ),
         LoadError::TwoFiles =>
-            format!("the module in {path} has a second file, which ends in `.rs`; remove one"),
+            format!("the module in {path} has more than one source file; remove one"),
         LoadError::PathOutside => format!(
             "a `#[path]` in {path} isn't a plain string, or leaves the folder of the crate's root"
         ),
         LoadError::PathToContracts =>
-            format!("a `#[path]` can't lead to a `.rt` file, such as {path}"),
+            format!("a `#[path]` can't lead to a native `.u` or `.rt` file, such as {path}"),
         LoadError::CyclicPath => format!("a `#[path]` leads to {path} from inside it"),
         LoadError::TooManyFiles => format!(
             "the crate has more than {} modules with files, at {path}",

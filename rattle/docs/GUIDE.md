@@ -1,3 +1,5 @@
+<!-- Modified for Unravel: native .u support. -->
+
 # A guide to Rattle
 
 Rattle should feel familiar if you know Rust. Each value has a single owner, who can lend it to many readers with `&` or to one writer with `&mut`, and the language has structs, enums, pattern matching, generics, traits, closures and `async`.
@@ -10,7 +12,7 @@ A crate keeps its code, specifications and proofs in separate folders. To learn 
 
 | Path | Contents |
 |---|---|
-| `src/` | The code and its contracts, in `.rt` files. Code without contracts can also use `.rs` files. |
+| `src/` | The code and its contracts, in `.u` or legacy `.rt` files. Code without contracts can also use `.rs` files. |
 | `specs/` | The definitions that contracts use, written in AnTT |
 | `proofs/` | The proofs, also written in AnTT |
 | `lemmas/` | Proofs that other crates can import |
@@ -25,7 +27,7 @@ rattle_binary(
 )
 ```
 
-The crate's name is defined in its Bazel file, and its root is `src/main.rt` or `src/lib.rt`. See [`tests/outside`](../tests/outside) for how to use Rattle from your own Bazel module. If the crate uses `thread_local!` or has a constant or static that calls into the library, like `AtomicUsize::new(0)`, add `const_eval = True` to its rule.
+The crate's name is defined in its Bazel file, and its root is `src/main.u` or `src/lib.u` (legacy `.rt` roots also work). See [`tests/outside`](../tests/outside) for how to use Rattle from your own Bazel module. If the crate uses `thread_local!` or has a constant or static that calls into the library, like `AtomicUsize::new(0)`, add `const_eval = True` to its rule.
 
 Building a crate also verifies it, including its [`#[test]` functions](../tests/runner/README.md), and the build fails unless every proof checks, apart from any modules that its Bazel file lists as unproved. A passing build prints nothing about its proofs except for any axioms, and `o3 = True` in a binary's rule gives you an optimized executable. A build verifies the whole crate again after each edit, so we have a few ways to iterate faster.
 

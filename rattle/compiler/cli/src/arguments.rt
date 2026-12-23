@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified for Unravel: native .u support and fork branding.
 
 //! The command line.
 
@@ -8,7 +9,7 @@ use limits::{CompilationConfig, EffortConfig};
 use runtime::RuntimeConfig;
 
 pub const USAGE: &str = "\
-usage: rattle STEP --crate-name NAME --output FILE [OPTION]... INPUT...
+usage: unravel STEP --crate-name NAME --output FILE [OPTION]... INPUT...
 
 steps:
   build NAME=ROOT[,DEPENDENCY]...
@@ -499,7 +500,8 @@ impl<'a> Arguments<'a> {
 
     /// A step also reads source files that no argument names.
     fn may_read(&self, path: &str) -> bool {
-        path.ends_with(".rt")
+        path.ends_with(".u")
+            || path.ends_with(".rt")
             || (path.ends_with(".rs") && !matches!(self.step, Step::Shims))
             || path.ends_with(".antt")
             || (matches!(self.step, Step::Build) && is_of_a_built_crate(path))

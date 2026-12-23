@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+set -euo pipefail
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+if [[ ${1:-} == stage0 ]]; then
+    shift
+    if [[ -x "$root/antt/target/release/antt" ]]; then
+        export ANTT="${ANTT:-$root/antt/target/release/antt}"
+    fi
+    exec "$root/rattle/reference/stage0/stage0.sh" "$@"
+fi
+if [[ ${1:-} == --help || ${1:-} == -h || $# == 0 ]]; then
+    printf '%s\n' 'Unravel — experimental compiler derived from Rattle' \
+        'Usage: unravel <compiler step> [arguments]' \
+        '       unravel stage0 --unproved CRATES OUTPUT' \
+        'Stage 0 is an experimental reference compiler; it does not verify program contracts.'
+    exit 0
+fi
+if [[ ! -x "$root/rattle/build/unravel" ]]; then
+    printf '%s\n' 'Unravel compiler has not been bootstrapped. See UNRAVEL.md.' >&2
+    exit 1
+fi
+exec "$root/rattle/build/unravel" "$@"

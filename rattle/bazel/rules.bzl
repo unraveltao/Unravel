@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: native .u support and fork branding.
 
 """Rules for the crates that this compiler builds.
 
@@ -328,7 +329,7 @@ _ATTRIBUTES = _STEP_ATTRIBUTES | _FUEL | FOREIGN_ATTRIBUTES | PROOF_ATTRIBUTES |
     "deps": attr.label_list(doc = "The crates that it names.", providers = [CrateInfo]),
     "keeps_tests": attr.bool(doc = "Whether it is another target's NAME.tests."),
     "proves_on_build": attr.bool(doc = "If False, only a theorem_test or a verdict checks its proofs.", default = True),
-    "root": attr.label(doc = "The file of its root module.", allow_single_file = [".rs", ".rt"], mandatory = True),
+    "root": attr.label(doc = "The file of its root module.", allow_single_file = [".u", ".rs", ".rt"], mandatory = True),
     "srcs": attr.label_list(doc = "All its source files, and those that they include.", allow_files = True),
     "with_tests": attr.label(doc = "Its NAME.tests, which is proved with it."),
 }
@@ -375,10 +376,10 @@ def _root(stem, kwargs):
     if "root" in kwargs:
         return kwargs["root"]
 
-    found = native.glob([stem + ".rs", stem + ".rt"], allow_empty = True)
+    found = native.glob([stem + ".u", stem + ".rs", stem + ".rt"], allow_empty = True)
     if len(found) > 1:
-        fail("there is both a %s and a %s, so remove one or set `root`" % tuple(found))
-    return found[0] if found else stem + ".rt"
+        fail("multiple source roots: %s; remove the extra files or set `root`" % ", ".join(found))
+    return found[0] if found else stem + ".u"
 
 def _check_proofs_folder():
     """A review may skip proofs/ and most of lemmas/, so they may hold nothing that a build would run."""

@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified for Unravel: native .u support and fork branding.
 
 //! The steps that write a crate's bodies, and an optimized object from those. Only `link` takes such an
 //! object, so it gets no verdict.
@@ -83,7 +84,7 @@ pub fn object(arguments: &Arguments<'_>, pool: &Pool) -> Result<(), String> {
     let Some((first, rest)) = arguments.inputs.as_slice().split_first() else {
         return Err(String::from("error: expected the crate's bodies"));
     };
-    if first.ends_with(".rt") || first.ends_with(".rs") {
+    if first.ends_with(".u") || first.ends_with(".rt") || first.ends_with(".rs") {
         return Err(String::from(
             "error: `object` takes what `bodies` writes, or with `--baseline` a crate's source",
         ));

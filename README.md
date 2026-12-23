@@ -1,3 +1,7 @@
+# Unravel
+
+An independent experimental programming language derived from Rattle, with native `.u` sources. See [Unravel development and usage](UNRAVEL.md).
+
 # Rattle
 
 Research preview. Not maintained and not accepting contributions.

@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified for Unravel: include native .u files in compilation and source hashing.
 
 # The steps of ../bootstrap.sh. A crate is named by its Bazel label, without the leading slashes.
 #
@@ -22,7 +23,7 @@ name() {
 
 # The file of a crate's root module. A generated one is under build/.
 root() {
-  ls "${1%:*}"/src/{lib,main}.rt "build/${1%:*}/src/lib.rt" 2> /dev/null || true
+  ls "${1%:*}"/src/{lib,main}.{rt,u} "build/${1%:*}"/src/lib.{rt,u} 2> /dev/null || true
 }
 
 dependencies() {
@@ -78,7 +79,7 @@ hash_compiler() {
   for crate in $(crates compiler/cli/rattle | grep -v cli/source-hash); do
     folders+=("$(dirname "$(root "$crate")")")
   done
-  bazel/hash_sources.sh $(find "${folders[@]}" -name '*.rt')
+  bazel/hash_sources.sh $(find "${folders[@]}" \( -name '*.rt' -o -name '*.u' \))
 }
 
 # The license header of a file of the model of x86, if it has one. The locks' sums leave it out, so it has only comments.
