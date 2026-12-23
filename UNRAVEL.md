@@ -23,6 +23,21 @@ The stage-0 path generates an executable using the existing reference frontend a
 
 The complete compiler can be built using [the original bootstrap instructions](rattle/README.md#building-from-source). Run the resulting compiler through `./unravel`; the native CLI and Bazel root/module discovery accept `.u`. A fully verified build requires the verified build path and all original assumptions. Consult the [threat model](rattle/docs/THREAT_MODEL.md).
 
+## Complete compiler and verification
+
+The manual [Build and verify Unravel workflow](.github/workflows/unravel-toolchain.yml) is intended for the free x86-64 GitHub-hosted Linux runner on this public repository. The build uses the original source bootstrap and requires equal stage-4 and stage-5 compiler binaries. A separate verification job builds and executes the native `.u` example, rejects the deliberately false contract, and runs the module loader regression tests. The workflow uploads the built compiler, AnTT proof checker, source revision, SHA-256 manifest, license notices and logs.
+
+When the complete compiler is available at `rattle/build/rattle` (the historical internal Bazel path) and `rattle/build/unravel`, the same acceptance checks can be run locally with the upstream-pinned Bazel version:
+
+```sh
+cd rattle
+bazel test //examples/unravel_verified:unravel_verified_test
+bazel build //examples/unravel_rejected:unravel_rejected  # expected failure on the false postcondition
+bazel test //compiler/driver/tests:driver_tests_run
+```
+
+These are the planned full-toolchain acceptance checks. Their outcomes will be reported only after execution.
+
 ## Attribution
 
 The fork retains Rattle's Apache-2.0 license, third-party notices, and upstream code attribution. See [LICENSE](LICENSE), [NOTICE](NOTICE), and the component-specific notices.

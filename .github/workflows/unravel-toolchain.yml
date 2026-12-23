@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Build and verify Unravel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unravel-toolchain
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      JOBS: "3"
+      JOB_MEMORY: "4"
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare build machine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          grep -qw avx2 /proc/cpuinfo
+          nproc
+          free -h
+          df -h / /mnt
+          sudo mkdir -p /mnt/unravel-ci/src
+          sudo chown -R "$USER" /mnt/unravel-ci
+          available=$(df --output=avail -B1G /mnt | tail -1 | tr -d ' ')
+          swap_gib=$((available - 22))
+          if (( swap_gib > 24 )); then swap_gib=24; fi
+          if (( swap_gib < 16 )); then
+            echo "The runner has insufficient scratch storage for the source bootstrap and at least 16 GiB of swap." >&2
+            exit 1
+          fi
+          sudo fallocate -l "${swap_gib}G" /mnt/unravel-ci/swapfile
+          sudo chmod 600 /mnt/unravel-ci/swapfile
+          sudo mkswap /mnt/unravel-ci/swapfile
+          sudo swapon /mnt/unravel-ci/swapfile
+          free -h
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential musl-tools
+          git archive "$GITHUB_SHA" | tar -xf - -C /mnt/unravel-ci/src
+          cd /mnt/unravel-ci/src/antt
+          rustup target add x86_64-unknown-linux-musl
+          rustc --version
+      - name: Bootstrap from source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /mnt/unravel-ci/src/rattle
+          ./bootstrap.sh 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
+          cmp build/stage4/rattle build/stage5/rattle
+          cmp build/unravel build/rattle
+      - name: Package compiler and proof checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/unravel-toolchain"
+          mkdir -p "$package/bin"
+          install -m755 /mnt/unravel-ci/src/rattle/build/unravel "$package/bin/unravel"
+          install -m755 /mnt/unravel-ci/src/rattle/build/cargo/release/antt "$package/bin/antt"
+          cp LICENSE NOTICE "$package/"
+          git ls-files -z | grep -zE '(^|/)(LICENSE[^/]*|NOTICE[^/]*|COPYING[^/]*)$' |
+            tar --null --dereference -cf "$package/third-party-notices.tar" -T -
+          printf '%s\n' "$GITHUB_SHA" > "$package/source-commit.txt"
+          (
+            cd "$package"
+            sha256sum bin/unravel bin/antt > SHA256SUMS
+            cat SHA256SUMS
+          )
+          tar -czf "$RUNNER_TEMP/unravel-toolchain.tar.gz" -C "$package" .
+      - name: Upload toolchain
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unravel-x86_64-linux
+          path: ${{ runner.temp }}/unravel-toolchain.tar.gz
+          compression-level: 0
+          retention-days: 14
+      - name: Upload bootstrap log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bootstrap-log
+          path: ${{ runner.temp }}/bootstrap.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  verify:
+    needs: bootstrap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: unravel-x86_64-linux
+          path: ${{ runner.temp }}/unravel-download
+      - name: Install the exact built toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/unravel-toolchain" "$RUNNER_TEMP/verification-logs"
+          sudo mkdir -p /mnt/unravel-proof
+          sudo chown "$USER" /mnt/unravel-proof
+          df -h / /mnt
+          free -h
+          tar -xzf "$RUNNER_TEMP/unravel-download/unravel-toolchain.tar.gz" -C "$RUNNER_TEMP/unravel-toolchain"
+          cd "$RUNNER_TEMP/unravel-toolchain"
+          sha256sum -c SHA256SUMS
+          test "$(cat source-commit.txt)" = "$GITHUB_SHA"
+          install -D -m755 bin/unravel "$GITHUB_WORKSPACE/rattle/build/unravel"
+          install -D -m755 bin/unravel "$GITHUB_WORKSPACE/rattle/build/rattle"
+          install -D -m755 bin/antt "$GITHUB_WORKSPACE/antt/target/release/antt"
+          mkdir -p "$RUNNER_TEMP/unravel-bin"
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/unravel-bin/bazel" https://github.com/bazelbuild/bazel/releases/download/9.3.1/bazel-9.3.1-linux-x86_64
+          echo "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  $RUNNER_TEMP/unravel-bin/bazel" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/unravel-bin/bazel"
+          printf '%s\n' "$RUNNER_TEMP/unravel-bin" >> "$GITHUB_PATH"
+      - name: Prove and run the native Unravel example
+        shell: bash
+        working-directory: rattle
+        run: |
+          set -euo pipefail
+          bazel --version
+          bazel --output_user_root=/mnt/unravel-proof test --jobs=2 --test_output=all //examples/unravel_verified:unravel_verified_test 2>&1 |
+            tee "$RUNNER_TEMP/verification-logs/verified.log"
+      - name: Reject the false postcondition
+        shell: bash
+        working-directory: rattle
+        run: |
+          set -euo pipefail
+          if bazel --output_user_root=/mnt/unravel-proof build --jobs=2 //examples/unravel_rejected:unravel_rejected > "$RUNNER_TEMP/verification-logs/rejected.log" 2>&1; then
+            echo "The verifier accepted a false postcondition." >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/verification-logs/rejected.log"
+          grep -E 'goal .*returns|main-returns' "$RUNNER_TEMP/verification-logs/rejected.log"
+      - name: Run module loader regression tests
+        shell: bash
+        working-directory: rattle
+        run: |
+          set -euo pipefail
+          bazel --output_user_root=/mnt/unravel-proof test --jobs=2 --test_output=all //compiler/driver/tests:driver_tests_run 2>&1 |
+            tee "$RUNNER_TEMP/verification-logs/driver-tests.log"
+      - name: Upload verification logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verification-logs
+          path: ${{ runner.temp }}/verification-logs/
+          if-no-files-found: ignore
+          retention-days: 14

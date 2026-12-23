@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattle_binary")
+
+# Explicitly invoked as a rejection test; ordinary repository builds skip it.
+rattle_binary(
+    name = "unravel_rejected",
+    tags = ["manual"],
+)
