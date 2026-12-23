@@ -1,0 +1,14 @@
+[
+  {
+    "label": "Unravel: Run $ZED_FILENAME",
+    "tags": ["unravel-main"],
+    "command": "wsl.exe",
+    "args": ["-d", "Ubuntu", "--exec", "bash", "./run.sh"],
+    "cwd": "__UNRAVEL_EDITOR_DIR__",
+    "env": { "WSLENV": "ZED_FILE/p" },
+    "save": "current",
+    "reveal": "always",
+    "hide": "never",
+    "allow_concurrent_runs": false
+  }
+]

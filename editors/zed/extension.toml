@@ -1,0 +1,14 @@
+id = "unravel"
+name = "Unravel"
+version = "0.1.0"
+schema_version = 1
+authors = ["Unravel contributors"]
+description = "Unravel source, contracts and local execution via WSL."
+repository = "https://github.com/unraveltao/Unravel"
+languages = ["languages/unravel"]
+
+# Local package. install.ps1 supplies the compiled grammar.
+[grammars.unravel]
+repository = "file://."
+rev = "HEAD"
+path = "editors/zed"
