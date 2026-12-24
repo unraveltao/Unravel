@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Rebuild the small bootstrap compiler twice, or build a full development
-# compiler once. Both checks run on HEAD or a specified Git tree.
+# Build and optionally reproduce the small or full development compiler
+# from HEAD or a specified Git tree.
 # Keep the host compiler, original sources and previous results intact.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 seed=$(realpath -e rattle/build/unravel)
 checker=$(realpath -e "${ANTT:-antt/target/release/antt}")
-full=false
-if [[ ${1:-} == --full ]]; then full=true; shift; fi
-if (( $# > 1 )); then echo 'usage: native-check.sh [--full] [REVISION]' >&2; exit 2; fi
+mode=small
+case ${1:-} in
+    --full|--full-rebuild) mode=$1; shift ;;
+esac
+if (( $# > 1 )) || [[ ${1:-} == --* ]]; then
+    echo 'usage: native-check.sh [--full|--full-rebuild] [REVISION]' >&2
+    exit 2
+fi
 revision=$(git rev-parse --verify --end-of-options "${1:-HEAD}")
 out=$(mktemp -d "${TMPDIR:-/tmp}/unravel-native-XXXXXXXX")
 echo "Native bootstrap workspace: $out"
@@ -47,16 +52,41 @@ compile_native() {
     done < "$stage/crates"
 }
 
-if "$full"; then
-    # Use the installed Unravel seed directly. Limit Rust codegen memory
-    # without changing the settings for the release bootstrap.
-    compile_native build/seed build/stage2 compiler/cli/rattle
-    source_step build/seed build/stage2 compiler/antt shims
-    step build/seed build/stage2 rattle imports build/stage2/*.object
+compile_full() {
+    local compiler=$1 stage=$2
+    compile_native "$compiler" "$stage" compiler/cli/rattle
+    source_step "$compiler" "$stage" compiler/antt shims
+    step "$compiler" "$stage" rattle imports "$stage"/*.object
+}
+
+if [[ $mode != small ]]; then
+    compiler=build/seed
+    if [[ $mode == --full-rebuild ]]; then
+        compile_native "$compiler" build/first compiler/cli/bootstrap
+        link "$compiler" build/first bootstrap
+        compiler=build/first/bootstrap
+    fi
+
+    compile_full "$compiler" build/stage2
+    # Limit Rust codegen memory without changing release bootstrap settings.
     build_image --jobs 1 --config profile.release.lto=false \
         --config profile.release.codegen-units=16 --config profile.release.opt-level=1
-    link build/seed build/stage2 rattle --image "$image"
-    install -m755 build/stage2/rattle build/unravel
+    link "$compiler" build/stage2 rattle --image "$image"
+    compiler=build/stage2/rattle
+
+    if [[ $mode == --full-rebuild ]]; then
+        compile_full "$compiler" build/rebuilt
+        # The shared Rust image is valid only for exactly these two inputs.
+        for file in antt.shims rattle.imports; do
+            cmp "build/stage2/$file" "build/rebuilt/$file"
+        done
+        link "$compiler" build/rebuilt rattle --image "$image"
+        sha256sum build/{stage2,rebuilt}/rattle
+        diff --recursive --brief build/stage2 build/rebuilt
+        echo "Full baseline compilers match. This is a seeded build without proof checking."
+        compiler=build/rebuilt/rattle
+    fi
+    install -m755 "$compiler" build/unravel
     sha256sum build/unravel
     # Supply the native library roots from this snapshot to the new CLI.
     libraries=()

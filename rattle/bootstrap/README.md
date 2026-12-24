@@ -72,12 +72,36 @@ them first, run `(cd antt && rustup target add x86_64-unknown-linux-musl && carg
 The new executable stays in the printed workspace at `rattle/build/unravel`.
 The script runs a Hello World smoke test with the snapshot's native library
 sources and `--unproved`. For the release comparison, use the source
-bootstrap below. Neither native check replaces the installed compiler.
+bootstrap below. The native checks leave the installed compiler in place.
+
+To test whether the full development compiler reproduces itself, run
+
+```sh
+bash rattle/bootstrap/native-check.sh --full-rebuild
+```
+
+The installed compiler builds the small CLI. That CLI builds the full
+development compiler, which then compiles its own sources again. The script
+checks the generated AnTT shims and imports before reusing the Rust image.
+It compares the complete stage directories byte for byte, including the
+interfaces, object files and executables, then runs Hello World with the
+second compiler. This checks baseline self-hosting with a seed. It does not
+replace the source bootstrap or the optimized stage 4 and 5 comparison.
 
 Keep the optimized compiler for the editor. A baseline development build
 can exceed the 15-second limit for live diagnostics, especially on a cold
 standard library build. The editor also accepts an older pinned toolchain
 whose library roots still use `.rt`.
+
+### Full baseline self-rebuild (2026-12-24)
+
+On Linux x86-64 the local `--full-rebuild` check used [the migrated
+sources](https://github.com/unraveltao/Unravel/commit/82de9d52e0731ac7a6b312b94f10bed4879f6a2f)
+and the installed [seed](https://github.com/unraveltao/Unravel/actions/runs/51318003629).
+The small CLI used 76 native roots. Both full compilations used 209 native
+roots and produced identical directories (632 files each). Both executables
+had SHA-256 `e007fa5a22a2c19af17f56c2538574a1f257a889a37e3717aa6e77254ba001ae`.
+The rebuilt compiler compiled Hello World successfully with `--unproved`.
 
 ### Development build check (2026-12-23)
 
@@ -94,6 +118,24 @@ The program printed `Hello, world!`. The mixed-source CLI built a two-file
 program that returned 42. Both runs used `--unproved`. These checks cover
 module loading, compilation and execution. They do not establish a
 seedless bootstrap, release-stage equality or a proof of the executables.
+
+## Checking the first compiler in CI
+
+Run `bash rattle/bootstrap/test-checkpoint.sh` from the repository root on Linux.
+The test exercises packaging, the downloaded file permissions and failure
+diagnostics without running the compiler. It prints its temporary directory.
+
+The manual workflow writes the first compiler, its commit and a two-file
+manifest to a run artifact. The next job receives the manifest digest separately
+through the first job's outputs. It checks the digest, both files and the revision
+before installing the compiler. A matching digest does not establish that the
+compiler itself is trustworthy.
+
+If a check fails, inspect the first job's artifact and logs. A missing digest
+or manifest mismatch indicates a problem with the job outputs or artifact.
+A file mismatch means the payload differs from the manifest. A revision
+mismatch means the jobs used different commits. Use a new source run for a
+different revision. Never replace a failed check with an unverified binary.
 
 ## Stages
 

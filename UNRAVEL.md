@@ -57,6 +57,25 @@ bazel build //examples/unravel_rejected:unravel_rejected  # expected failure on 
 bazel test //compiler/driver/tests:driver_tests_run
 ```
 
+### Source bootstrap acceptance
+
+The [source run on 2026-12-23 UTC](https://github.com/unraveltao/Unravel/actions/runs/51389030328)
+passed for [82de9d5](https://github.com/unraveltao/Unravel/commit/82de9d52e0731ac7a6b312b94f10bed4879f6a2f)
+on Linux x86-64. It built the first compiler with AnTT and skipped the
+upstream executable download. A second runner checked the first compiler
+and revision, then built stages 2 through 5. The stage 4 and 5 directories
+matched byte for byte. The final compiler's SHA-256 was
+`b10f8e73994594e533583f625048d922e3dd84b7969bcd74a06f2f71b6aff889`.
+
+The [verification job](https://github.com/unraveltao/Unravel/actions/runs/51389030328/job/158989802311)
+proved and ran the example returning 42. It rejected the false postcondition
+`result ≡ 43` with the counterexample `result = 42`. The driver suite passed
+all 66 tests. These checks cover the example and the module loader. The
+compiler itself still depends on Rust, AnTT and a trusted reference front end.
+See [bootstrap assumptions](rattle/bootstrap/README.md#what-is-trusted).
+
+### Earlier runs and recovery
+
 The [seed-bootstrap acceptance run (2026-12-23)](https://github.com/unraveltao/Unravel/actions/runs/51318003629) passed. Its stage-4 and stage-5 executables were byte-identical. The native `.u` positive example proved and returned 42, the false postcondition was rejected with the concrete result 42, and the driver suite reported 66 passing tests and zero failures. The generated compiler's SHA-256 was `1e043ff26772e3bce58ad1fcd8f8a0d5eccf6abdf8fb74f5d75545d0db9840ee`. This result used a prebuilt seed. The [earlier source run](https://github.com/unraveltao/Unravel/actions/runs/51315214158) completed stage 1 and stopped during stage 2 at the job time limit.
 
 The manual workflow now builds stage 1 in a separate job. A fresh runner checks the revision and SHA-256 manifest of the first compiler from the same run, rebuilds the host tools and generated sources, then runs stages 2 through 5. If the second job fails, retry failed jobs within the seven-day checkpoint retention period. Otherwise start a new run. The checkpoint is executable code. Only resume from a trusted build of exactly the same revision. Local `./bootstrap.sh` still runs all stages by default.

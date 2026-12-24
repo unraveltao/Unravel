@@ -36,6 +36,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Test stage 1 handoff
+        run: bash rattle/bootstrap/test-checkpoint.sh
       - name: Prepare build machine
         shell: bash
         run: bash .github/scripts/prepare-unravel.sh
@@ -62,13 +64,9 @@ jobs:
             *) echo "Unknown bootstrap mode: $BOOTSTRAP_MODE" >&2; exit 2 ;;
           esac
           ./bootstrap.sh --stage1-only "${seed[@]}" 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
+          digest=$(bash bootstrap/checkpoint.sh pack build/stage1/bootstrap "$RUNNER_TEMP/first" "$GITHUB_SHA")
           echo "artifact=stage1-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-          mkdir "$RUNNER_TEMP/first"
-          install -m755 build/stage1/bootstrap "$RUNNER_TEMP/first/bootstrap"
-          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/first/revision"
-          cd "$RUNNER_TEMP/first"
-          sha256sum bootstrap revision > SHA256SUMS
-          echo "digest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Upload first compiler
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -112,12 +110,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/first"
-          [[ "$EXPECTED_DIGEST" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s  SHA256SUMS\n' "$EXPECTED_DIGEST" | sha256sum -c -
-          sha256sum --strict -c SHA256SUMS
-          test "$(cat revision)" = "$GITHUB_SHA"
           cd /mnt/unravel-ci/src/rattle
+          bash bootstrap/checkpoint.sh verify "$RUNNER_TEMP/first" "$GITHUB_SHA" "$EXPECTED_DIGEST"
           ./bootstrap.sh --from-stage1 "$RUNNER_TEMP/first/bootstrap" 2>&1 | tee "$RUNNER_TEMP/bootstrap.log"
           cmp build/stage4/rattle build/stage5/rattle
           cmp build/unravel build/rattle
