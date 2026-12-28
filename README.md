@@ -1,5 +1,12 @@
 # Unravel
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/assets/svg/unravel-horizontal-white.svg">
+  <img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-black.svg" width="360">
+</picture>
+
+[Brand guidelines and assets](BRAND.md)
+
 <!-- Modified for Unravel. The original Rattle documentation is linked below. -->
 
 Unravel is an experimental systems language for people and AI agents working
