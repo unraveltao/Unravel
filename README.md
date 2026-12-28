@@ -1,9 +1,7 @@
 # Unravel
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/assets/svg/unravel-horizontal-white.svg">
-  <img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-black.svg" width="360">
-</picture>
+<img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-black.svg#gh-light-mode-only" width="360">
+<img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-white.svg#gh-dark-mode-only" width="360">
 
 [Brand guidelines and assets](BRAND.md)
 

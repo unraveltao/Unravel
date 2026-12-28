@@ -4,10 +4,8 @@ Version: 1.0 · Approved concept: B2-2 · 2026-12-28
 
 The interwoven geometric U is the approved Unravel mark. This identity is monochrome and is the single source of truth for Unravel-facing visuals in this repository.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/assets/svg/unravel-horizontal-white.svg">
-  <img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-black.svg" width="420">
-</picture>
+<img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-black.svg#gh-light-mode-only" width="420">
+<img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-white.svg#gh-dark-mode-only" width="420">
 
 ## Assets
 
