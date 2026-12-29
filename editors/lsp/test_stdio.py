@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""End-to-end stdio test against the installed compiler. Run under WSL."""
+"""End-to-end stdio test against the installed compiler. Run inside WSL or from a Windows client."""
+import argparse
 import json
-from pathlib import Path
+import os
+from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import threading
 
 ROOT = Path(__file__).resolve().parents[2]
 URI = "file:///E:/sample%20project/main.u"
@@ -47,6 +50,19 @@ def errors(version):
     return p["diagnostics"]
 
 
+def dependency_reports(other, version):
+    reports = {}
+    for _ in range(2):
+        event = receive()
+        assert event["method"] == "textDocument/publishDiagnostics", event
+        p = event["params"]
+        assert p["uri"] not in reports, event
+        assert p["version"] == {URI: 1, other: version}[p["uri"]], event
+        reports[p["uri"]] = p["diagnostics"]
+    assert not reports[other], reports
+    return reports[URI]
+
+
 def module_test():
     global URI
     # Use the real two-file example, without writing to either source file.
@@ -68,9 +84,18 @@ def module_test():
          "languageId": "unravel", "version": 1}})
     assert "bool" in ask("hover", 3, 7)["contents"]["value"]
     assert [i["label"] for i in ask("completion", 2, pos - 2)] == ["answer"]
-    reports = {event["params"]["uri"]: event["params"]["diagnostics"]
-               for event in (receive(), receive())}
-    assert not reports[other] and "bool" in reports[URI][0]["message"], reports
+    issue, = dependency_reports(other, 1)
+    assert issue["severity"] == 1 and "bool" in issue["message"], issue
+    # Repair in memory, then break it again so closing really tests disk fallback.
+    for version, body in [(2, "pub fn answer() -> u8 { 42 }"), (3, edited)]:
+        send("textDocument/didChange", {"textDocument": {"uri": other, "version": version},
+             "contentChanges": [{"text": body}]})
+        issues = dependency_reports(other, version)
+        if version == 2:
+            assert not issues, issues
+            assert "u8" in ask("hover", 3, 7)["contents"]["value"]
+        else:
+            assert len(issues) == 1 and "bool" in issues[0]["message"], issues
     send("textDocument/didClose", {"textDocument": {"uri": other}})
     assert receive()["params"]["uri"] == other
     assert not errors(1)
@@ -79,9 +104,18 @@ def module_test():
     assert ask("definition", 2, 27)["uri"] == other
     assert "u8" in ask("hover", 2, 37)["contents"]["value"]
     assert not errors(2)
+    change(source.replace("answer()", ""), 3)
+    assert [i["label"] for i in ask("completion", 2, pos - 2)] == ["answer"]
+    assert errors(3), "expected a diagnostic for the unfinished call"
+    change(source.replace("math", "missing"), 4)
+    issue, = errors(4)
+    assert "missing.u" in issue["message"], issue
+    change(source, 5)
+    assert not errors(5)
     send("textDocument/didClose", {"textDocument": {"uri": URI}})
-    assert not errors(2)
-    print("Passed: module exports, imports, definition URI, inferred return type, live dependency changes and disk fallback")
+    assert not errors(5)
+    print("Passed: module exports, imports, definition URI, inferred return type, "
+          "unsaved repair, disk fallback, math:: completion and missing module recovery")
 
 
 def proof_test(binary):
@@ -121,7 +155,9 @@ def proof_test(binary):
 
 def test():
     send("initialize", {"capabilities": {}}, 1)
-    assert receive()["result"]["capabilities"]["textDocumentSync"] == 1
+    caps = receive()["result"]["capabilities"]
+    assert caps["textDocumentSync"] == 1
+    assert ":" in caps["completionProvider"]["triggerCharacters"]
     send("initialized", {})
     source = 'fn answer() -> u8 { 42 }\nfn main() -> u8 { answer() }'
     send("textDocument/didOpen", {"textDocument": {"uri": URI, "text": source,
@@ -162,11 +198,37 @@ def test():
     print("Passed: stdio lifecycle, hover, definition, completion, coalescing, UTF-16, compiler errors and clearing")
 
 
-if __name__ == "__main__":
-    binary = sys.argv[1] if len(sys.argv) > 1 else ROOT / "rattle/build/unravel-lsp"
+def server_command():
+    cli = argparse.ArgumentParser(description=__doc__)
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument("binary", nargs="?", help="Linux server binary for the native suite")
+    group.add_argument("--windows-wsl", metavar="ROOT", type=PurePosixPath,
+                       help="run the protocol suite from Windows against a trusted Ubuntu checkout")
+    args = cli.parse_args()
+    if not __debug__:
+        cli.error("Tests require Python assertions. Remove -O and PYTHONOPTIMIZE.")
+    if args.windows_wsl:
+        if sys.platform != "win32" or not args.windows_wsl.is_absolute():
+            cli.error("--windows-wsl requires a Windows client and an absolute Linux checkout path")
+        if not ROOT.drive or ROOT.drive.startswith("\\\\"):
+            cli.error("Run the Windows test from a local drive visible in Ubuntu")
+        wsl = Path(os.environ["SystemRoot"]) / "System32/wsl.exe"
+        root = args.windows_wsl
+        print("Windows to Ubuntu stdio only. Run proof-package checks in the native suite.")
+        return [wsl, "-d", "Ubuntu", "--exec", root / "rattle/build/unravel-lsp", root]
+    binary = args.binary or ROOT / "rattle/build/unravel-lsp"
     proof_test(binary)
-    with subprocess.Popen([binary, ROOT], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as server:
+    return [binary, ROOT]
+
+
+if __name__ == "__main__":
+    with subprocess.Popen(server_command(), stdin=subprocess.PIPE, stdout=subprocess.PIPE) as server:
+        watchdog = threading.Timer(90, server.kill)
+        watchdog.start()
         try:
             test()
         finally:
+            if server.poll() is None:
+                server.kill()
+            watchdog.cancel()
             server.stdin.close()
