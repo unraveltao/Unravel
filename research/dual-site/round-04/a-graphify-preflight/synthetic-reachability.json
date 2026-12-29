@@ -1,0 +1,1089 @@
+{
+  "scope": "synthetic imported call edges, NOT Graphify extraction; actual graphify.affected_nodes on pinned version; one pilot; no performance claim; no tool self-validation",
+  "oracle_sha256": "d3872d5f092cb77bafe48c6e92058516991c87beaf5a6ac7e54cfe868cab65d2",
+  "scenarios": [
+    {
+      "scenario": "baseline",
+      "reference_variant": "baseline",
+      "seed": "sample.core.sat",
+      "synthetic_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "expected_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "missing_direct": [],
+      "spurious_direct": [],
+      "expected_full_affected": [
+        "sample.alt.calc",
+        "sample.main",
+        "sample.stage0.calc",
+        "sample.stage1.calc",
+        "sample.stage10.calc",
+        "sample.stage11.calc",
+        "sample.stage2.calc",
+        "sample.stage3.calc",
+        "sample.stage4.calc",
+        "sample.stage5.calc",
+        "sample.stage6.calc",
+        "sample.stage7.calc",
+        "sample.stage8.calc",
+        "sample.stage9.calc"
+      ],
+      "actual_default2": [
+        {
+          "node_id": "sample.alt.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage0.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage1.calc",
+          "depth": 2,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        }
+      ],
+      "actual_depth13": [
+        {
+          "node_id": "sample.alt.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage0.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage1.calc",
+          "depth": 2,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage2.calc",
+          "depth": 3,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage3.calc",
+          "depth": 4,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage4.calc",
+          "depth": 5,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage5.calc",
+          "depth": 6,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage6.calc",
+          "depth": 7,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage7.calc",
+          "depth": 8,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage8.calc",
+          "depth": 9,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage9.calc",
+          "depth": 10,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage10.calc",
+          "depth": 11,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage11.calc",
+          "depth": 12,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.main",
+          "depth": 13,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        }
+      ],
+      "missing_affected": [],
+      "spurious_affected": [],
+      "default2_ns": 117900,
+      "depth13_ns": 85200,
+      "comparison_agrees": true,
+      "independent_oracle_detected_difference": false
+    },
+    {
+      "scenario": "omitted",
+      "reference_variant": "baseline",
+      "seed": "sample.stage4.calc",
+      "synthetic_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "expected_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "missing_direct": [
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ]
+      ],
+      "spurious_direct": [],
+      "expected_full_affected": [
+        "sample.main",
+        "sample.stage10.calc",
+        "sample.stage11.calc",
+        "sample.stage5.calc",
+        "sample.stage6.calc",
+        "sample.stage7.calc",
+        "sample.stage8.calc",
+        "sample.stage9.calc"
+      ],
+      "actual_default2": [],
+      "actual_depth13": [],
+      "missing_affected": [
+        "sample.main",
+        "sample.stage10.calc",
+        "sample.stage11.calc",
+        "sample.stage5.calc",
+        "sample.stage6.calc",
+        "sample.stage7.calc",
+        "sample.stage8.calc",
+        "sample.stage9.calc"
+      ],
+      "spurious_affected": [],
+      "default2_ns": 17400,
+      "depth13_ns": 8300,
+      "comparison_agrees": false,
+      "independent_oracle_detected_difference": true
+    },
+    {
+      "scenario": "spurious",
+      "reference_variant": "baseline",
+      "seed": "sample.stage4.calc",
+      "synthetic_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.alt.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "expected_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "missing_direct": [],
+      "spurious_direct": [
+        [
+          "sample.alt.calc",
+          "sample.stage4.calc"
+        ]
+      ],
+      "expected_full_affected": [
+        "sample.main",
+        "sample.stage10.calc",
+        "sample.stage11.calc",
+        "sample.stage5.calc",
+        "sample.stage6.calc",
+        "sample.stage7.calc",
+        "sample.stage8.calc",
+        "sample.stage9.calc"
+      ],
+      "actual_default2": [
+        {
+          "node_id": "sample.stage5.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.alt.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage6.calc",
+          "depth": 2,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        }
+      ],
+      "actual_depth13": [
+        {
+          "node_id": "sample.stage5.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.alt.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage6.calc",
+          "depth": 2,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage7.calc",
+          "depth": 3,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage8.calc",
+          "depth": 4,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage9.calc",
+          "depth": 5,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage10.calc",
+          "depth": 6,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage11.calc",
+          "depth": 7,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.main",
+          "depth": 8,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        }
+      ],
+      "missing_affected": [],
+      "spurious_affected": [
+        "sample.alt.calc"
+      ],
+      "default2_ns": 28200,
+      "depth13_ns": 55900,
+      "comparison_agrees": false,
+      "independent_oracle_detected_difference": true
+    },
+    {
+      "scenario": "reversed",
+      "reference_variant": "baseline",
+      "seed": "sample.stage4.calc",
+      "synthetic_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "expected_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "missing_direct": [
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ]
+      ],
+      "spurious_direct": [
+        [
+          "sample.stage4.calc",
+          "sample.stage5.calc"
+        ]
+      ],
+      "expected_full_affected": [
+        "sample.main",
+        "sample.stage10.calc",
+        "sample.stage11.calc",
+        "sample.stage5.calc",
+        "sample.stage6.calc",
+        "sample.stage7.calc",
+        "sample.stage8.calc",
+        "sample.stage9.calc"
+      ],
+      "actual_default2": [],
+      "actual_depth13": [],
+      "missing_affected": [
+        "sample.main",
+        "sample.stage10.calc",
+        "sample.stage11.calc",
+        "sample.stage5.calc",
+        "sample.stage6.calc",
+        "sample.stage7.calc",
+        "sample.stage8.calc",
+        "sample.stage9.calc"
+      ],
+      "spurious_affected": [],
+      "default2_ns": 12400,
+      "depth13_ns": 7200,
+      "comparison_agrees": false,
+      "independent_oracle_detected_difference": true
+    },
+    {
+      "scenario": "stale_redirect",
+      "reference_variant": "dependency_redirect",
+      "seed": "sample.stage4.calc",
+      "synthetic_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "expected_edges": [
+        [
+          "sample.alt.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.main",
+          "sample.stage11.calc"
+        ],
+        [
+          "sample.stage0.calc",
+          "sample.core.sat"
+        ],
+        [
+          "sample.stage1.calc",
+          "sample.stage0.calc"
+        ],
+        [
+          "sample.stage10.calc",
+          "sample.stage9.calc"
+        ],
+        [
+          "sample.stage11.calc",
+          "sample.stage10.calc"
+        ],
+        [
+          "sample.stage2.calc",
+          "sample.stage1.calc"
+        ],
+        [
+          "sample.stage3.calc",
+          "sample.stage2.calc"
+        ],
+        [
+          "sample.stage4.calc",
+          "sample.stage3.calc"
+        ],
+        [
+          "sample.stage5.calc",
+          "sample.alt.calc"
+        ],
+        [
+          "sample.stage6.calc",
+          "sample.stage5.calc"
+        ],
+        [
+          "sample.stage7.calc",
+          "sample.stage6.calc"
+        ],
+        [
+          "sample.stage8.calc",
+          "sample.stage7.calc"
+        ],
+        [
+          "sample.stage9.calc",
+          "sample.stage8.calc"
+        ]
+      ],
+      "missing_direct": [
+        [
+          "sample.stage5.calc",
+          "sample.alt.calc"
+        ]
+      ],
+      "spurious_direct": [
+        [
+          "sample.stage5.calc",
+          "sample.stage4.calc"
+        ]
+      ],
+      "expected_full_affected": [],
+      "actual_default2": [
+        {
+          "node_id": "sample.stage5.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage6.calc",
+          "depth": 2,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        }
+      ],
+      "actual_depth13": [
+        {
+          "node_id": "sample.stage5.calc",
+          "depth": 1,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage6.calc",
+          "depth": 2,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage7.calc",
+          "depth": 3,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage8.calc",
+          "depth": 4,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage9.calc",
+          "depth": 5,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage10.calc",
+          "depth": 6,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.stage11.calc",
+          "depth": 7,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        },
+        {
+          "node_id": "sample.main",
+          "depth": 8,
+          "via_relation": "calls",
+          "via_file": null,
+          "via_location": null,
+          "via_lines": []
+        }
+      ],
+      "missing_affected": [],
+      "spurious_affected": [
+        "sample.main",
+        "sample.stage10.calc",
+        "sample.stage11.calc",
+        "sample.stage5.calc",
+        "sample.stage6.calc",
+        "sample.stage7.calc",
+        "sample.stage8.calc",
+        "sample.stage9.calc"
+      ],
+      "default2_ns": 20100,
+      "depth13_ns": 51700,
+      "comparison_agrees": false,
+      "independent_oracle_detected_difference": true
+    }
+  ],
+  "query_depth_default": 2,
+  "query_depth_full": 13,
+  "peak_process_working_set_bytes": 38735872,
+  "rss_method": "Windows PSAPI GetProcessMemoryInfo peak working set for Python pilot process"
+}

@@ -1,0 +1,714 @@
+{
+  "nodes": [
+    {
+      "id": "alt",
+      "label": "alt.blood",
+      "file_type": "code",
+      "source_file": "alt.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "alt_namespace_sample_alt",
+      "label": "sample.alt",
+      "file_type": "code",
+      "source_file": "alt.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "alt_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "alt.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "core",
+      "label": "core.blood",
+      "file_type": "code",
+      "source_file": "core.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "core_namespace_sample_core",
+      "label": "sample.core",
+      "file_type": "code",
+      "source_file": "core.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "core_sat",
+      "label": "sat()",
+      "file_type": "code",
+      "source_file": "core.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "main",
+      "label": "main.blood",
+      "file_type": "code",
+      "source_file": "main.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "main_namespace_sample",
+      "label": "sample",
+      "file_type": "code",
+      "source_file": "main.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "main_main",
+      "label": "main()",
+      "file_type": "code",
+      "source_file": "main.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "package",
+      "label": "package.blood",
+      "file_type": "code",
+      "source_file": "package.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "package_package",
+      "label": "sample",
+      "file_type": "code",
+      "source_file": "package.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage00",
+      "label": "stage00.blood",
+      "file_type": "code",
+      "source_file": "stage00.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage00_namespace_sample_stage0",
+      "label": "sample.stage0",
+      "file_type": "code",
+      "source_file": "stage00.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage00_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage00.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage01",
+      "label": "stage01.blood",
+      "file_type": "code",
+      "source_file": "stage01.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage01_namespace_sample_stage1",
+      "label": "sample.stage1",
+      "file_type": "code",
+      "source_file": "stage01.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage01_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage01.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage02",
+      "label": "stage02.blood",
+      "file_type": "code",
+      "source_file": "stage02.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage02_namespace_sample_stage2",
+      "label": "sample.stage2",
+      "file_type": "code",
+      "source_file": "stage02.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage02_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage02.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage03",
+      "label": "stage03.blood",
+      "file_type": "code",
+      "source_file": "stage03.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage03_namespace_sample_stage3",
+      "label": "sample.stage3",
+      "file_type": "code",
+      "source_file": "stage03.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage03_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage03.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage04",
+      "label": "stage04.blood",
+      "file_type": "code",
+      "source_file": "stage04.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage04_namespace_sample_stage4",
+      "label": "sample.stage4",
+      "file_type": "code",
+      "source_file": "stage04.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage04_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage04.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage05",
+      "label": "stage05.blood",
+      "file_type": "code",
+      "source_file": "stage05.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage05_namespace_sample_stage5",
+      "label": "sample.stage5",
+      "file_type": "code",
+      "source_file": "stage05.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage05_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage05.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage06",
+      "label": "stage06.blood",
+      "file_type": "code",
+      "source_file": "stage06.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage06_namespace_sample_stage6",
+      "label": "sample.stage6",
+      "file_type": "code",
+      "source_file": "stage06.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage06_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage06.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage07",
+      "label": "stage07.blood",
+      "file_type": "code",
+      "source_file": "stage07.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage07_namespace_sample_stage7",
+      "label": "sample.stage7",
+      "file_type": "code",
+      "source_file": "stage07.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage07_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage07.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage08",
+      "label": "stage08.blood",
+      "file_type": "code",
+      "source_file": "stage08.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage08_namespace_sample_stage8",
+      "label": "sample.stage8",
+      "file_type": "code",
+      "source_file": "stage08.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage08_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage08.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage09",
+      "label": "stage09.blood",
+      "file_type": "code",
+      "source_file": "stage09.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage09_namespace_sample_stage9",
+      "label": "sample.stage9",
+      "file_type": "code",
+      "source_file": "stage09.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage09_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage09.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage10",
+      "label": "stage10.blood",
+      "file_type": "code",
+      "source_file": "stage10.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage10_namespace_sample_stage10",
+      "label": "sample.stage10",
+      "file_type": "code",
+      "source_file": "stage10.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage10_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage10.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage11",
+      "label": "stage11.blood",
+      "file_type": "code",
+      "source_file": "stage11.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage11_namespace_sample_stage11",
+      "label": "sample.stage11",
+      "file_type": "code",
+      "source_file": "stage11.blood",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "stage11_calc",
+      "label": "calc()",
+      "file_type": "code",
+      "source_file": "stage11.blood",
+      "source_location": "L2",
+      "_origin": "ast"
+    }
+  ],
+  "edges": [
+    {
+      "source": "alt",
+      "target": "alt_namespace_sample_alt",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "alt.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "alt_namespace_sample_alt",
+      "target": "alt_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "alt.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "core",
+      "target": "core_namespace_sample_core",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "core.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "core_namespace_sample_core",
+      "target": "core_sat",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "core.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "main",
+      "target": "main_namespace_sample",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "main.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "main_namespace_sample",
+      "target": "main_main",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "main.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "package",
+      "target": "package_package",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage00",
+      "target": "stage00_namespace_sample_stage0",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage00.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage00_namespace_sample_stage0",
+      "target": "stage00_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage00.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage01",
+      "target": "stage01_namespace_sample_stage1",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage01.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage01_namespace_sample_stage1",
+      "target": "stage01_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage01.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage02",
+      "target": "stage02_namespace_sample_stage2",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage02.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage02_namespace_sample_stage2",
+      "target": "stage02_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage02.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage03",
+      "target": "stage03_namespace_sample_stage3",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage03.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage03_namespace_sample_stage3",
+      "target": "stage03_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage03.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage04",
+      "target": "stage04_namespace_sample_stage4",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage04.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage04_namespace_sample_stage4",
+      "target": "stage04_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage04.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage05",
+      "target": "stage05_namespace_sample_stage5",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage05.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage05_namespace_sample_stage5",
+      "target": "stage05_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage05.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage06",
+      "target": "stage06_namespace_sample_stage6",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage06.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage06_namespace_sample_stage6",
+      "target": "stage06_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage06.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage07",
+      "target": "stage07_namespace_sample_stage7",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage07.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage07_namespace_sample_stage7",
+      "target": "stage07_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage07.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage08",
+      "target": "stage08_namespace_sample_stage8",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage08.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage08_namespace_sample_stage8",
+      "target": "stage08_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage08.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage09",
+      "target": "stage09_namespace_sample_stage9",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage09.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage09_namespace_sample_stage9",
+      "target": "stage09_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage09.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage10",
+      "target": "stage10_namespace_sample_stage10",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage10.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage10_namespace_sample_stage10",
+      "target": "stage10_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage10.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage11",
+      "target": "stage11_namespace_sample_stage11",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage11.blood",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "stage11_namespace_sample_stage11",
+      "target": "stage11_calc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stage11.blood",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "failed_sources": [],
+  "skipped_sources": [],
+  "extracted_sources": [
+    "alt.blood",
+    "core.blood",
+    "main.blood",
+    "package.blood",
+    "stage00.blood",
+    "stage01.blood",
+    "stage02.blood",
+    "stage03.blood",
+    "stage04.blood",
+    "stage05.blood",
+    "stage06.blood",
+    "stage07.blood",
+    "stage08.blood",
+    "stage09.blood",
+    "stage10.blood",
+    "stage11.blood"
+  ]
+}
