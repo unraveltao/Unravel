@@ -1,0 +1,20 @@
+from std.Nat use ℕ, min, ◌+◌, ◌-◌, ◌≤◌, dec_le, sub-add_cancel, add-le-add_iff_right, lt_of_not-le, le_of_lt, min-eq_left, min-eq_right
+from std.Logic use Dec, ite
+from std.Path use ◌≡◌, sym, subst
+
+pub candidate : ℕ → ℕ → ℕ → ℕ
+candidate cap a b = ite (dec_le a (cap - b)) (a + b) cap
+
+pub low : (cap a b : ℕ) → b ≤ cap → a ≤ cap - b → a + b ≤ cap
+low cap a b hb ha = subst (λ x. a + b ≤ x) (sub-add_cancel hb) ((add-le-add_iff_right b).1 ha)
+
+pub high : (cap a b : ℕ) → b ≤ cap → cap - b ≤ a → cap ≤ a + b
+high cap a b hb ha = subst (λ x. x ≤ a + b) (sub-add_cancel hb) ((add-le-add_iff_right b).1 ha)
+
+pub decisionCorrect : (cap a b : ℕ) → b ≤ cap → (d : Dec (a ≤ cap - b)) → ite d (a + b) cap ≡ min (a + b) cap
+decisionCorrect cap a b hb (yes ha) = sym (min-eq_left (low cap a b hb ha))
+decisionCorrect cap a b hb (no hna) = sym (min-eq_right (high cap a b hb (le_of_lt (lt_of_not-le hna))))
+
+pub equivalent : (cap a b : ℕ) → a ≤ cap → b ≤ cap → candidate cap a b ≡ min (a + b) cap
+unfolding candidate
+equivalent cap a b ha hb = decisionCorrect cap a b hb (dec_le a (cap - b))

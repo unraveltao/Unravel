@@ -1,0 +1,4 @@
+from std.Nat use ℕ, min, ◌+◌
+from std.Path use refl, ◌≡◌
+pub falseClaim : min (2 + 1) 2 ≡ 3
+falseClaim = refl

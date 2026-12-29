@@ -1,0 +1,3 @@
+from std.Nat use ℕ, min, ◌+◌, ◌≤◌
+from std.Path use ◌≡◌
+pub absent : (cap a b : ℕ) → a + b ≤ cap → min (a + b) cap ≡ a + b

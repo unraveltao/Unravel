@@ -1,0 +1,5 @@
+from std.Nat use ℕ, min, ◌+◌, ◌-◌, dec_le
+from std.Logic use ite
+from std.Path use refl, ◌≡◌
+pub wrongBranch : ite (dec_le 1 (2 - 2)) 2 (1 + 2) ≡ min (1 + 2) 2
+wrongBranch = refl

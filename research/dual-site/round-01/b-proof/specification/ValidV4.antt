@@ -1,0 +1,13 @@
+from std.Nat use ℕ, min, ◌+◌, ◌≤◌, min-eq_left, min-eq_right, min-le_right
+from std.Path use ◌≡◌
+pub sat : ℕ → ℕ → ℕ → ℕ
+sat cap a b = min (a + b) cap
+pub below : (cap a b : ℕ) → a + b ≤ cap → sat cap a b ≡ a + b
+unfolding sat
+below cap a b h = min-eq_left h
+pub above : (cap a b : ℕ) → cap ≤ a + b → sat cap a b ≡ cap
+unfolding sat
+above cap a b h = min-eq_right h
+pub bounded : (cap a b : ℕ) → sat cap a b ≤ cap
+unfolding sat
+bounded cap a b = min-le_right (a + b) cap

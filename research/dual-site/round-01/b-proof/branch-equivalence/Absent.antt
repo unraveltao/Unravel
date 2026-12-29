@@ -1,0 +1,4 @@
+from std.Nat use ℕ, min, ◌+◌, ◌-◌, ◌≤◌, dec_le
+from std.Logic use ite
+from std.Path use ◌≡◌
+pub absent : (cap a b : ℕ) → b ≤ cap → ite (dec_le a (cap - b)) (a+b) cap ≡ min (a+b) cap
