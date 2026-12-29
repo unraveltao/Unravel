@@ -1,5 +1,7 @@
 # Unravel
 
+**Beyond Code. Into Proof.**
+
 <img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-black.svg#gh-light-mode-only" width="360">
 <img alt="UNRAVEL" src="assets/brand/assets/svg/unravel-horizontal-white.svg#gh-dark-mode-only" width="360">
 
