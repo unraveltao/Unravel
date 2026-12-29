@@ -1,0 +1,284 @@
+{
+  "scope": "Graphify 0.9.137 1ecd1cd3829bd02332ef0f11e3ea66ded9602560 local deterministic preflight; not Astra acceptance, not compiler invalidation proof",
+  "fixture": "R02 frozen corpus, 112 source hashes and 177 arithmetic rows verified",
+  "native": {
+    "12_stage_chain": true,
+    "nodes": 47,
+    "contains_edges": 31,
+    "mapped_function_symbols": 15,
+    "expected_calls": 14,
+    "actual_calls": 0,
+    "missing_calls": [
+      [
+        "sample.alt.calc",
+        "sample.core.sat"
+      ],
+      [
+        "sample.main",
+        "sample.stage11.calc"
+      ],
+      [
+        "sample.stage0.calc",
+        "sample.core.sat"
+      ],
+      [
+        "sample.stage1.calc",
+        "sample.stage0.calc"
+      ],
+      [
+        "sample.stage10.calc",
+        "sample.stage9.calc"
+      ],
+      [
+        "sample.stage11.calc",
+        "sample.stage10.calc"
+      ],
+      [
+        "sample.stage2.calc",
+        "sample.stage1.calc"
+      ],
+      [
+        "sample.stage3.calc",
+        "sample.stage2.calc"
+      ],
+      [
+        "sample.stage4.calc",
+        "sample.stage3.calc"
+      ],
+      [
+        "sample.stage5.calc",
+        "sample.stage4.calc"
+      ],
+      [
+        "sample.stage6.calc",
+        "sample.stage5.calc"
+      ],
+      [
+        "sample.stage7.calc",
+        "sample.stage6.calc"
+      ],
+      [
+        "sample.stage8.calc",
+        "sample.stage7.calc"
+      ],
+      [
+        "sample.stage9.calc",
+        "sample.stage8.calc"
+      ]
+    ],
+    "call_recall": 0,
+    "precision": null,
+    "u_support": false,
+    "u_native_nodes": 0,
+    "graphify_affected_native_call_depth2_depth12_depth13": [
+      0,
+      0,
+      0
+    ],
+    "llm_tokens": [
+      0,
+      0
+    ]
+  },
+  "synthetic": {
+    "purpose": "actual pinned affected_nodes on imported expected/injected graphs; external oracle finds mismatch",
+    "peak_process_working_set_bytes": 38735872,
+    "rows": [
+      {
+        "scenario": "baseline",
+        "seed": "sample.core.sat",
+        "missing_direct": [],
+        "spurious_direct": [],
+        "expected_full_affected": [
+          "sample.alt.calc",
+          "sample.main",
+          "sample.stage0.calc",
+          "sample.stage1.calc",
+          "sample.stage10.calc",
+          "sample.stage11.calc",
+          "sample.stage2.calc",
+          "sample.stage3.calc",
+          "sample.stage4.calc",
+          "sample.stage5.calc",
+          "sample.stage6.calc",
+          "sample.stage7.calc",
+          "sample.stage8.calc",
+          "sample.stage9.calc"
+        ],
+        "missing_affected": [],
+        "spurious_affected": [],
+        "default2_ns": 117900,
+        "depth13_ns": 85200,
+        "comparison_agrees": true,
+        "independent_oracle_detected_difference": false,
+        "actual_default2_count": 3,
+        "actual_full_count": 14
+      },
+      {
+        "scenario": "omitted",
+        "seed": "sample.stage4.calc",
+        "missing_direct": [
+          [
+            "sample.stage5.calc",
+            "sample.stage4.calc"
+          ]
+        ],
+        "spurious_direct": [],
+        "expected_full_affected": [
+          "sample.main",
+          "sample.stage10.calc",
+          "sample.stage11.calc",
+          "sample.stage5.calc",
+          "sample.stage6.calc",
+          "sample.stage7.calc",
+          "sample.stage8.calc",
+          "sample.stage9.calc"
+        ],
+        "missing_affected": [
+          "sample.main",
+          "sample.stage10.calc",
+          "sample.stage11.calc",
+          "sample.stage5.calc",
+          "sample.stage6.calc",
+          "sample.stage7.calc",
+          "sample.stage8.calc",
+          "sample.stage9.calc"
+        ],
+        "spurious_affected": [],
+        "default2_ns": 17400,
+        "depth13_ns": 8300,
+        "comparison_agrees": false,
+        "independent_oracle_detected_difference": true,
+        "actual_default2_count": 0,
+        "actual_full_count": 0
+      },
+      {
+        "scenario": "spurious",
+        "seed": "sample.stage4.calc",
+        "missing_direct": [],
+        "spurious_direct": [
+          [
+            "sample.alt.calc",
+            "sample.stage4.calc"
+          ]
+        ],
+        "expected_full_affected": [
+          "sample.main",
+          "sample.stage10.calc",
+          "sample.stage11.calc",
+          "sample.stage5.calc",
+          "sample.stage6.calc",
+          "sample.stage7.calc",
+          "sample.stage8.calc",
+          "sample.stage9.calc"
+        ],
+        "missing_affected": [],
+        "spurious_affected": [
+          "sample.alt.calc"
+        ],
+        "default2_ns": 28200,
+        "depth13_ns": 55900,
+        "comparison_agrees": false,
+        "independent_oracle_detected_difference": true,
+        "actual_default2_count": 3,
+        "actual_full_count": 9
+      },
+      {
+        "scenario": "reversed",
+        "seed": "sample.stage4.calc",
+        "missing_direct": [
+          [
+            "sample.stage5.calc",
+            "sample.stage4.calc"
+          ]
+        ],
+        "spurious_direct": [
+          [
+            "sample.stage4.calc",
+            "sample.stage5.calc"
+          ]
+        ],
+        "expected_full_affected": [
+          "sample.main",
+          "sample.stage10.calc",
+          "sample.stage11.calc",
+          "sample.stage5.calc",
+          "sample.stage6.calc",
+          "sample.stage7.calc",
+          "sample.stage8.calc",
+          "sample.stage9.calc"
+        ],
+        "missing_affected": [
+          "sample.main",
+          "sample.stage10.calc",
+          "sample.stage11.calc",
+          "sample.stage5.calc",
+          "sample.stage6.calc",
+          "sample.stage7.calc",
+          "sample.stage8.calc",
+          "sample.stage9.calc"
+        ],
+        "spurious_affected": [],
+        "default2_ns": 12400,
+        "depth13_ns": 7200,
+        "comparison_agrees": false,
+        "independent_oracle_detected_difference": true,
+        "actual_default2_count": 0,
+        "actual_full_count": 0
+      },
+      {
+        "scenario": "stale_redirect",
+        "seed": "sample.stage4.calc",
+        "missing_direct": [
+          [
+            "sample.stage5.calc",
+            "sample.alt.calc"
+          ]
+        ],
+        "spurious_direct": [
+          [
+            "sample.stage5.calc",
+            "sample.stage4.calc"
+          ]
+        ],
+        "expected_full_affected": [],
+        "missing_affected": [],
+        "spurious_affected": [
+          "sample.main",
+          "sample.stage10.calc",
+          "sample.stage11.calc",
+          "sample.stage5.calc",
+          "sample.stage6.calc",
+          "sample.stage7.calc",
+          "sample.stage8.calc",
+          "sample.stage9.calc"
+        ],
+        "default2_ns": 20100,
+        "depth13_ns": 51700,
+        "comparison_agrees": false,
+        "independent_oracle_detected_difference": true,
+        "actual_default2_count": 2,
+        "actual_full_count": 8
+      }
+    ]
+  },
+  "caveat": "No actual full compiler/test/proof invalidation run, no performance claim from single pilot, optional Blood grammar absent; latest version not evaluated",
+  "evidence_sha256": {
+    "independent-expected.json": "d3872d5f092cb77bafe48c6e92058516991c87beaf5a6ac7e54cfe868cab65d2",
+    "native-blood-raw.json": "34f49de59f7c4379efb78c41fe637e4c32f1afe390bada021ca5dfcc5d19e534",
+    "native-u-control.json": "b049ae839960b01d8317a91bfcce975aaf0c7ae30a6391b9d153bbaf99aa150f",
+    "native-preflight.json": "26ae871f0e24a1cd4b3a856d2efca1cbb2e02c6327d37d91a7a6b9c11373f30e",
+    "native-call-diff.json": "8c987cb8ce2829fad89246a50b7500eeb44cf8df85fb5bcbea1f78fb1e5077d1",
+    "host-receipt.json": "312e181b148a7c921d14b50c969f8a3ba5ad3444db76f73cd368d7232844d15a",
+    "extract.stdout": "248d2e6b2ffe09b2edd4468f1ff8f2f433c5dbbe8996f65e5cd75de915636ea3",
+    "extract.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "extract-local.py": "abb1348a93318f7c60e5f7ef9c95dae6648e9e61f52096e56cc0440d530e8881",
+    "host-monitor.py": "ddaf10c16c97caab76793c3d775ba33a7fb032d56d55165a0a015f9f7b015bc4",
+    "synthetic/synthetic-reachability.json": "4d1b8422f7b0218d68e101383a128d31a45f4dd0b2b225184f9fdbfa105eee02",
+    "synthetic/host-receipt.json": "280671eab7c2cfe90f2ca44ccbf8c39fbcf1b9d5cf757912a8858d40cfd554b2",
+    "synthetic/extract.stdout": "48af639ca67843101a1745e0e0f3ad1698626cf257265e57168d7d4bf0e3543c",
+    "synthetic/extract.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "synthetic/run.py": "43f40a3532cfe860bdd5d58eb156fefcadb97921adc818ef2f65b9eb0860843a",
+    "synthetic/host-monitor.py": "09a0fe5f6a533485cefe669948b91916aace7315fa0834608db57c97c4878bb5"
+  }
+}
