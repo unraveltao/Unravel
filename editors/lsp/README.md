@@ -26,6 +26,31 @@ after relocating the checkout. See [Zed installation](../zed/README.md).
 Another stdio client on Linux can start `rattle/build/unravel-lsp "$PWD"`
 from the root of the trusted compiler checkout, with full-text synchronization.
 
+## Repeat the protocol tests from Windows
+
+Build and test the Linux server first. On a local Windows drive mounted by
+Ubuntu, use a checkout or export of the same revision containing this script
+and `examples/unravel-first`. A path containing spaces exercises URI encoding.
+Run the following in PowerShell, replacing the final argument with the
+absolute path to your trusted Linux build directory (the checkout root).
+
+```powershell
+python -B .\editors\lsp\test_stdio.py --windows-wsl /home/USER/Unravel
+```
+
+This starts the checkout's `rattle/build/unravel-lsp` via `wsl.exe -d Ubuntu
+--exec`. It exercises drive URIs, completion after `math::`, definition,
+hover, unsaved dependency changes and missing module recovery. The Linux
+suite also checks proof package preparation. Neither command proves a program
+or confirms that Zed loaded the extension.
+
+For the separate GUI check, open the two-file example in Windows Zed.
+Restricted Mode blocks language servers. Review the project before deciding
+whether to trust it. Confirm that the status bar says Unravel and that Go to
+Definition on `answer` opens `math.u`. In the unsaved module, change the return
+type to `bool` and the body to `true`. Check for a type error in `main.u`,
+then undo both edits and confirm that the error clears before saving.
+
 ## Scope
 
 - In [the two-file example](../../examples/unravel-first/main.u), type
