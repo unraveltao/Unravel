@@ -1,0 +1,2 @@
+namespace sample.stage5
+pub fn calc(a: u32, b: u32) -> u32 { sample.alt.calc(a, b) }

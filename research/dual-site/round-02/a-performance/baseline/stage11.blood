@@ -1,0 +1,2 @@
+namespace sample.stage11
+pub fn calc(a: u32, b: u32) -> u32 { sample.stage10.calc(a, b) }

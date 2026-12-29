@@ -1,0 +1,4 @@
+namespace sample.core
+pub fn sat(a: u32, b: u32) -> u32 {
+ if b > 4294967295u32 - a { 4294967295u32 } else { a + b }
+}
