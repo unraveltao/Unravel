@@ -1,0 +1,5 @@
+16b701c3da4703fad640294a8ac841f78a81871b6fd47b7445d8d42defe9ac9e  a-performance/prototype.py
+1887259dbcda614def1784ee542fd7bb43ced4f255107fa57405719e4505e92a  c-binary/receipt_checker.py
+aaed5f2a5262d17e133cbdb0f7958efd3d87665289e30c7f36dddadad6752418  c-binary/test_receipts.py
+5546b27137258584fe25c62cb5e97031bcecb8f1e9d2b50f8dc4a379db1dc3ee  c-binary/trusted-policy.json
+825842c36028506b2ea8323b6d44de702c0bc0f8eb719aa5f4d1e0ab3eb60c09  c-binary/decoder-probe/CmovV2.antt
