@@ -1,0 +1,21 @@
+error: `main` has goals that its tactic doesn't prove
+ --> examples/unravel_rejected/src/main.u:4:1
+  |
+4 | fn main() -> u8
+  | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+    goal returns, line 7 : ⟦result ≡ 43⟧ where result = 42
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.unravel_rejected.contracts.main-ensures-as-written {𝓁} record {} known.this-call 42`, at `known.this-call.lock_limit`
+      -- = `4294967296`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.unravel_rejected.crate.needs use main-returns-goal
+      pub main-returns {𝓁} : main-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-returns known = grind_qf
+
+found 1 error

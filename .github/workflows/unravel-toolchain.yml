@@ -158,6 +158,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Test rejection evidence
+        run: python3 .github/scripts/test-rejection.py
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: unravel-x86_64-linux
@@ -196,12 +198,13 @@ jobs:
         working-directory: rattle
         run: |
           set -euo pipefail
-          if bazel --output_user_root=/mnt/unravel-proof build --jobs=2 //examples/unravel_rejected:unravel_rejected > "$RUNNER_TEMP/verification-logs/rejected.log" 2>&1; then
-            echo "The verifier accepted a false postcondition." >&2
-            exit 1
-          fi
-          cat "$RUNNER_TEMP/verification-logs/rejected.log"
-          grep -E 'goal .*returns|main-returns' "$RUNNER_TEMP/verification-logs/rejected.log"
+          log="$RUNNER_TEMP/verification-logs/rejected.log"
+          status=0
+          {
+            bazel --output_user_root=/mnt/unravel-proof build --jobs=2 //examples/unravel_rejected:unravel_rejected || status=$?
+          } > "$log" 2>&1
+          cat "$log"
+          python3 ../.github/scripts/check-rejection.py "$status" "$log"
       - name: Run module loader regression tests
         shell: bash
         working-directory: rattle
