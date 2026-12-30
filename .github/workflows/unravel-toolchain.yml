@@ -185,6 +185,19 @@ jobs:
           echo "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  $RUNNER_TEMP/unravel-bin/bazel" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/unravel-bin/bazel"
           printf '%s\n' "$RUNNER_TEMP/unravel-bin" >> "$GITHUB_PATH"
+      - name: Run isolated native safeguard regression (unproved)
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/verification-logs/issue9-native.log"
+          output="$RUNNER_TEMP/issue9-native"
+          status=0
+          python3 .github/scripts/check-issue9-safeguards.py --compiler rattle/build/unravel --rattle-root rattle --output "$output" --mode candidate > "$log" 2>&1 || status=$?
+          cat "$log"
+          if [[ -d "$output" ]]; then
+            tar -czf "$RUNNER_TEMP/verification-logs/issue9-native-evidence.tar.gz" --exclude=probe -C "$output" .
+          fi
+          exit "$status"
       - name: Prove and run the native Unravel example
         shell: bash
         working-directory: rattle
@@ -201,7 +214,7 @@ jobs:
           log="$RUNNER_TEMP/verification-logs/rejected.log"
           status=0
           {
-            bazel --output_user_root=/mnt/unravel-proof build --jobs=2 //examples/unravel_rejected:unravel_rejected || status=$?
+            bazel --output_user_root=/mnt/unravel-proof build --jobs=2 --nokeep_going --show_progress=false //examples/unravel_rejected:unravel_rejected || status=$?
           } > "$log" 2>&1
           cat "$log"
           python3 ../.github/scripts/check-rejection.py "$status" "$log"

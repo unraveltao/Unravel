@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Local opt-in construction constraints. These rules use resolved IDs, never source spelling at
+//! the use site. They deliberately accept only a small, reviewable fragment of typed expressions.
+
+mod binding;
+mod bound;
+mod guard;
+
+use crate::error::{Diagnostic, Error, Failure};
+use base::{ItemId, Span};
+use resolve::Location;
+use syntax::{FieldKind, Fields, ItemKind, Literal, TypeKind, Visibility};
+use typeck::{ClosedTree, Expr, ExprKind, Pattern, PatternKind, Statement, Tree};
+use types::{Head, Inference, IntTy, Items, Scalar, Ty};
+
+#[derive(Drop)]
+pub(crate) struct Rule {
+    target: ItemId,
+    name: String,
+    issuer: Option<ItemId>,
+    parameter: Option<(Span, String)>,
+    factory: String,
+    bounds: Option<(u64, u64)>,
+}
+
+fn limit(expr: syntax::Expr<'_>) -> Option<u64> {
+    if let syntax::ExprKind::Literal(token) = expr.kind()
+        && let Ok(Literal::Integer { value, suffix: "" }) = token.value()
+        && value <= u32::MAX as u128
+    {
+        return Some(value as u64);
+    }
+    None
+}
+
+fn supports(item: syntax::Struct<'_>) -> bool {
+    if item.generics().is_empty()
+        && let Fields::Named(fields) = item.fields()
+        && fields.len() == 1
+        && matches!(fields.element(0).visibility(), Visibility::Private)
+        && let FieldKind::Real { is_pinned: false, ty, .. } = fields.element(0).kind()
+        && let TypeKind::Path(path) = ty.kind()
+        && let Some(name) = path.as_ident()
+    {
+        return name.as_str() == "u32";
+    }
+    false
+}
+
+fn declaration(source: ItemId, span: Span, reason: &str) -> Vec<Diagnostic> {
+    vec![Diagnostic::new(source, span, Error::Types(format!("[U0900] {}", reason)))]
+}
+
+// Derivation can build records without a written constructor. Drop only discards them.
+fn only_drop(item: syntax::Item<'_>) -> bool {
+    let attrs = item.attributes();
+    for i in 0..attrs.len() {
+        let attribute = attrs.element(i);
+        match attribute.name().as_str() {
+            "issued_by" | "bounded" | "value_from" => {}
+            "derive" => {
+                let args = attribute.arguments();
+                for j in 0..args.len() {
+                    if let syntax::ExprKind::Path(path) = args.element(j).kind()
+                        && let Some(name) = path.as_ident()
+                        && name.as_str() == "Drop"
+                    {
+                        continue;
+                    }
+                    return false;
+                }
+            }
+            _ => return false,
+        }
+    }
+    true
+}
+
+// The name in the attribute selects a declaration. Later checks compare resolved bindings,
+// so a shadow, a different valid input and an unrelated literal cannot stand in for it.
+fn source_parameter(
+    locations: &[Location<'_>],
+    issuer: ItemId,
+    wanted: &str,
+) -> Option<Span> {
+    let loc = locations.iter().find(|it| it.id == issuer)?;
+    let ItemKind::Function(f) = loc.item.kind() else {
+        return None;
+    };
+    let args = f.parameters();
+    for i in 0..args.len() {
+        if let syntax::Parameter::Pattern { pattern, ty: Some(ty) } = args.element(i)
+            && let syntax::PatternKind::Path(path) = pattern.kind()
+            && let Some(name) = path.as_ident()
+            && name.as_str() == wanted
+            && let TypeKind::Path(type_path) = ty.kind()
+            && let Some(ty_name) = type_path.as_ident()
+            && ty_name.as_str() == "u32"
+        {
+            return Some(name.span());
+        }
+    }
+    None
+}
+
+pub(crate) fn collect(locations: &[Location<'_>]) -> Result<Vec<Rule>, Vec<Diagnostic>> {
+    let mut rules = Vec::new();
+    for loc in locations {
+        let attrs = loc.item.attributes();
+        let mut bounds = None;
+        let mut issuer = None;
+        let mut requested = None;
+        let mut factory = String::new();
+        for index in 0..attrs.len() {
+            let attr = attrs.element(index);
+            let (word, span) = (attr.name().as_str(), attr.name().span());
+            if word != "issued_by" && word != "bounded" && word != "value_from" {
+                continue;
+            }
+            let args = attr.arguments();
+            if attr.value().is_some() {
+                return Err(declaration(loc.source, span, "use parenthesized arguments"));
+            }
+            if word == "value_from" {
+                if requested.is_none() && args.len() == 1
+                    && let syntax::ExprKind::Path(path) = args.element(0).kind()
+                    && let Some(name) = path.as_ident()
+                {
+                    requested = Some((name.as_str(), span));
+                    continue;
+                }
+                return Err(declaration(loc.source, span,
+                    "give one #[value_from(input)] naming the immutable u32 input to the issuer"));
+            }
+            if word == "issued_by" {
+                if issuer.is_none() && args.len() == 1
+                    && let syntax::ExprKind::Path(path) = args.element(0).kind()
+                    && let Some(name) = path.as_ident()
+                {
+                    let id = loc.source.child(name.as_str());
+                    if locations.iter().any(|it| it.id == id && it.source == loc.source
+                        && matches!(it.item.kind(), ItemKind::Function(f) if f.body().is_some()))
+                    {
+                        issuer = Some(id);
+                        factory = name.as_str().to_string();
+                        continue;
+                    }
+                }
+                return Err(declaration(loc.source, span,
+                    "give one #[issued_by(function)] naming a free function defined in this module"));
+            }
+            if bounds.is_none() && args.len() == 2
+                && let Some(low) = limit(args.element(0))
+                && let Some(high) = limit(args.element(1))
+                && low <= high
+            {
+                bounds = Some((low, high));
+                continue;
+            }
+            return Err(declaration(loc.source, span,
+                "give one #[bounded(low, high)] with ordered unsigned 32-bit literal bounds"));
+        }
+        let parameter = if let Some((wanted, span)) = requested {
+            if let Some(id) = issuer
+                && let Some(binding) = source_parameter(locations, id, wanted)
+            {
+                Some((binding, wanted.to_string()))
+            } else {
+                return Err(declaration(loc.source, span,
+                    "#[value_from(input)] requires #[issued_by(function)] and an immutable named u32 parameter of that function"));
+            }
+        } else {
+            None
+        };
+        if issuer.is_none() && bounds.is_none() {
+            continue;
+        }
+        if !only_drop(loc.item) {
+            return Err(declaration(loc.source, loc.item.span(),
+                "only derive(Drop) is supported on protected records. Use an explicit checked constructor"));
+        }
+        if let ItemKind::Struct(item) = loc.item.kind() && supports(item) {
+            rules.push(Rule {
+                target: loc.id,
+                name: item.name().as_str().to_string(),
+                issuer,
+                parameter,
+                factory,
+                bounds,
+            });
+        } else {
+            let span = match loc.item.kind() {
+                ItemKind::Struct(record) => record.name().span(),
+                _ => loc.item.span(),
+            };
+            return Err(declaration(loc.source, span,
+                "use a non-generic struct with one private named u32 field"));
+        }
+    }
+    Ok(rules)
+}
+
+fn find_rule<'a>(rules: &'a [Rule], inference: &Inference, ty: Ty) -> Option<&'a Rule> {
+    if let Head::Named(target) = inference.inner.head(ty) {
+        return rules.iter().find(|it| it.target == target);
+    }
+    None
+}
+
+fn immutable(owner: ItemId, span: Span) -> Failure {
+    Failure::new(owner, span, Error::Types(String::from(
+        "[U0904] protected records cannot be changed or unpacked here. Read the field by value and request a new record through validation",
+    )))
+}
+
+fn construction(
+    rule: &Rule,
+    owner: ItemId,
+    tree: &ClosedTree<'_>,
+    node: Expr,
+    arg: Expr,
+    inference: &Inference,
+) -> Result<(), Failure> {
+    if let Some(issuer) = rule.issuer && owner != issuer {
+        return Err(Failure::new(owner, tree.span(node), Error::Types(format!(
+            "[U0901] {} may only be constructed in {}. Call {} and handle rejection instead of wrapping an untrusted value",
+            rule.name.as_str(), rule.factory.as_str(), rule.factory.as_str()
+        ))));
+    }
+    if !matches!(inference.inner.head(tree.ty(arg)), Head::Scalar(Scalar::Int(IntTy::U32))) {
+        return Err(Failure::new(owner, tree.span(arg), Error::Types(String::from(
+            "[U0900] protected field must resolve to the built-in u32",
+        ))));
+    }
+    if let Some((low, high)) = rule.bounds {
+        if let ExprKind::Constant(value) = tree.kind(arg) {
+            if value < low || value > high {
+                return Err(Failure::new(owner, tree.span(arg), Error::Types(format!(
+                    "[U0902] {} value {} is outside {}..={}. Reject invalid data, do not clamp or wrap it",
+                    rule.name.as_str(), value, low, high
+                ))));
+            }
+        }
+    }
+    if let Some((span, name)) = &rule.parameter
+        && !guard::from_parameter(tree, arg, *span)
+    {
+        return Err(Failure::new(owner, tree.span(arg), Error::Types(format!(
+            "[U0905] {} must use the original parameter {} of {}. Check that input and store it unchanged, or reject the request",
+            rule.name.as_str(), name.as_str(), rule.factory.as_str()
+        ))));
+    }
+    if let Some((low, high)) = rule.bounds {
+        if !matches!(tree.kind(arg), ExprKind::Constant(_)) && !guard::guarded(tree, node, arg, low, high) {
+            return Err(Failure::new(owner, tree.span(arg), Error::Types(format!(
+                "[U0903] unchecked {} input. Construct only inside if v >= {} && v <= {} using that same immutable v, otherwise reject",
+                rule.name.as_str(), low, high
+            ))));
+        }
+    }
+    Ok(())
+}
+
+fn protected_field(
+    rules: &[Rule],
+    inference: &Inference,
+    tree: &ClosedTree<'_>,
+    place: Expr,
+) -> bool {
+    if let ExprKind::Field(base, _) = tree.kind(place) {
+        return find_rule(rules, inference, tree.ty(base)).is_some();
+    }
+    false
+}
+
+fn binds_field(
+    rules: &[Rule],
+    inference: &Inference,
+    tree: &ClosedTree<'_>,
+    pattern: Pattern,
+    place: Expr,
+) -> bool {
+    protected_field(rules, inference, tree, place) && binding::exposes_write(tree, pattern)
+}
+
+pub(crate) fn check(
+    rules: &[Rule],
+    owner: ItemId,
+    items: &Items,
+    inference: &Inference,
+    raw: &Tree,
+) -> Result<(), Failure> {
+    let tree = ClosedTree::new(raw, items, inference);
+    for &(kind, ty, span) in raw.checked_patterns() {
+        if matches!(kind, PatternKind::Construct(..)) && find_rule(rules, inference, ty).is_some() {
+            return Err(immutable(owner, span));
+        }
+    }
+    let mut index = 0u32;
+    while let Some(node) = tree.expr_at(index) {
+        index += 1;
+        let kind = tree.kind(node);
+        match kind {
+            ExprKind::Construct(_, run) => {
+                if let Some(rule) = find_rule(rules, inference, tree.ty(node)) {
+                    let fields = tree.fields(run);
+                    if fields.len() != 1 {
+                        return Err(immutable(owner, tree.span(node)));
+                    }
+                    construction(rule, owner, &tree, node, fields[0].1, inference)?;
+                }
+            }
+            ExprKind::Update(..) => {
+                if find_rule(rules, inference, tree.ty(node)).is_some() {
+                    return Err(immutable(owner, tree.span(node)));
+                }
+            }
+            ExprKind::Block(run, _) => {
+                for statement in tree.statements(run) {
+                    if let &Statement::Let { pattern, value: Some(place), .. } = statement
+                        && binds_field(rules, inference, &tree, pattern, place)
+                    {
+                        return Err(immutable(owner, tree.span(place)));
+                    }
+                }
+            }
+            ExprKind::Let(pattern, place) => {
+                if binds_field(rules, inference, &tree, pattern, place) {
+                    return Err(immutable(owner, tree.span(place)));
+                }
+            }
+            ExprKind::Match(_, place, run) => {
+                if protected_field(rules, inference, &tree, place) {
+                    for arm in tree.arms(run) {
+                        if binding::exposes_write(&tree, arm.pattern()) {
+                            return Err(immutable(owner, tree.span(place)));
+                        }
+                    }
+                }
+            }
+            // A shared borrow of a u32 cannot be used to assign to the field. Formatting
+            // also borrows its arguments this way. Keep unique and raw accesses below.
+            ExprKind::Borrow(types::Access::Shared, _) => {}
+            ExprKind::Assign(_, place, _) | ExprKind::Borrow(_, place)
+            | ExprKind::Address(place) | ExprKind::Reserve(place) => {
+                if protected_field(rules, inference, &tree, place) {
+                    return Err(immutable(owner, tree.span(place)));
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}

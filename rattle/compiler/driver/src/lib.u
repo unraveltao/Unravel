@@ -34,6 +34,7 @@ mod outputs;
 mod passes;
 mod query;
 mod results;
+mod safeguards;
 mod scope;
 mod scratch;
 mod session;

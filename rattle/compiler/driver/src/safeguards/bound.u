@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+use typeck::BinaryOp;
+
+const U32_MAX: u64 = 4294967295;
+
+fn in_u32(value: u64) -> bool {
+    value <= U32_MAX
+}
+
+fn reverse(op: BinaryOp) -> BinaryOp {
+    match op {
+        BinaryOp::Lt => BinaryOp::Gt,
+        BinaryOp::Le => BinaryOp::Ge,
+        BinaryOp::Gt => BinaryOp::Lt,
+        BinaryOp::Ge => BinaryOp::Le,
+        BinaryOp::Eq => BinaryOp::Eq,
+        BinaryOp::Ne => BinaryOp::Ne,
+        other => other,
+    }
+}
+
+fn complement(op: BinaryOp) -> BinaryOp {
+    match op {
+        BinaryOp::Lt => BinaryOp::Ge,
+        BinaryOp::Le => BinaryOp::Gt,
+        BinaryOp::Gt => BinaryOp::Le,
+        BinaryOp::Ge => BinaryOp::Lt,
+        BinaryOp::Eq => BinaryOp::Ne,
+        BinaryOp::Ne => BinaryOp::Eq,
+        other => other,
+    }
+}
+
+fn normalize(op: BinaryOp, reversed: bool, negate: bool) -> BinaryOp {
+    let ordered = if reversed { reverse(op) } else { op };
+    if negate { complement(ordered) } else { ordered }
+}
+
+pub(super) fn lower(op: BinaryOp, n: u64, reversed: bool, low: u64, negate: bool) -> bool {
+    if !in_u32(n) || !in_u32(low) {
+        return false;
+    }
+
+    match normalize(op, reversed, negate) {
+        BinaryOp::Ge => low == n,
+        BinaryOp::Gt => n < U32_MAX && low == n + 1,
+        BinaryOp::Eq => n == U32_MAX && low == U32_MAX,
+        BinaryOp::Ne => n == 0 && low == 1,
+        _ => false,
+    }
+}
+
+pub(super) fn upper(op: BinaryOp, n: u64, reversed: bool, high: u64, negate: bool) -> bool {
+    if !in_u32(n) || !in_u32(high) {
+        return false;
+    }
+
+    match normalize(op, reversed, negate) {
+        BinaryOp::Le => high == n,
+        BinaryOp::Lt => n > 0 && high == n - 1,
+        BinaryOp::Eq => n == 0 && high == 0,
+        BinaryOp::Ne => n == U32_MAX && high == U32_MAX - 1,
+        _ => false,
+    }
+}

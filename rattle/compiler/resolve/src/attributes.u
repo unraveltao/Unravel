@@ -20,7 +20,8 @@ pub(crate) type Attributes<'s> = List<'s, Attribute<'s>>;
 
 fn check_known(attribute: Attribute<'_>) -> Outcome<()> {
     match attribute.name().as_str() {
-        "derive"
+        "issued_by" | "bounded" | "value_from"
+        | "derive"
         | "derive_where"
         | "keyed_by"
         | "inline"
@@ -127,7 +128,7 @@ pub(crate) fn check_on_module(attribute: Attribute<'_>) -> Outcome<()> {
 /// A type's mark is for the impls that it derives.
 pub(crate) fn check_on_item(attribute: Attribute<'_>, kind: Kind, derives: bool) -> Outcome<()> {
     let fits = match attribute.name().as_str() {
-        "derive" | "derive_where" | "keyed_by" | "repr" | "uses" => kind == Kind::Type,
+        "issued_by" | "bounded" | "value_from" | "derive" | "derive_where" | "keyed_by" | "repr" | "uses" => kind == Kind::Type,
         "cold" | "inline" | "intrinsic" | "linear" | "system_call" | "unsafe" => {
             kind == Kind::Function
         }

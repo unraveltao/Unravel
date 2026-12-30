@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! A local proof for one immutable u32. No user source is re-parsed. Unsupported control flow
+//! keeps the diagnostic. A check for a different variable, block, or branch is not evidence.
+
+use super::bound;
+use typeck::{ClosedTree, Expr, ExprKind, PatternKind, Statement, Variable};
+
+fn strip(tree: &ClosedTree<'_>, mut expr: Expr) -> Expr {
+    while let ExprKind::Value(inner) = tree.kind(expr) {
+        expr = inner;
+    }
+    expr
+}
+
+fn immutable(tree: &ClosedTree<'_>, variable: Variable) -> bool {
+    !tree.variable(variable).is_mutable() && !tree.is_addressed(variable)
+}
+
+fn same_value(tree: &ClosedTree<'_>, a: Variable, b: Variable) -> bool {
+    if a == b {
+        return true;
+    }
+    if !immutable(tree, a) || !immutable(tree, b) {
+        return false;
+    }
+    // Only a direct copy with a plain binding, not an expression or another variable of that name.
+    let mut index = 0u32;
+    while let Some(expr) = tree.expr_at(index) {
+        index += 1;
+        if let ExprKind::Block(run, _) = tree.kind(expr) {
+            for stmt in tree.statements(run) {
+                if let &Statement::Let { pattern, value: Some(init), otherwise: None, .. } = stmt
+                    && let PatternKind::Binding(target, None, None) = tree.pattern_kind(pattern)
+                    && let ExprKind::Variable(source) = tree.kind(strip(tree, init))
+                    && ((target == a && source == b) || (target == b && source == a))
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+// One copy through a plain immutable local is transparent. Neither addresses nor
+// transitive expressions are used to infer equality.
+pub(super) fn from_parameter(tree: &ClosedTree<'_>, arg: Expr, source: base::Span) -> bool {
+    let ExprKind::Variable(value) = tree.kind(strip(tree, arg)) else {
+        return false;
+    };
+    if !immutable(tree, value) {
+        return false;
+    }
+    if tree.variable(value).name() == source {
+        return true;
+    }
+    let mut index = 0u32;
+    while let Some(expr) = tree.expr_at(index) {
+        index += 1;
+        if let ExprKind::Variable(origin) = tree.kind(expr)
+            && tree.variable(origin).name() == source
+        {
+            return same_value(tree, origin, value);
+        }
+    }
+    false
+}
+
+fn relation(
+    tree: &ClosedTree<'_>,
+    expr: Expr,
+    variable: Variable,
+    low: u64,
+    high: u64,
+    negate: bool,
+) -> (bool, bool) {
+    let ExprKind::Binary(op, left, right) = tree.kind(strip(tree, expr)) else {
+        return (false, false);
+    };
+    let pair = (tree.kind(strip(tree, left)), tree.kind(strip(tree, right)));
+    let (compared, literal, reversed) = match pair {
+        (ExprKind::Variable(v), ExprKind::Constant(n)) => (v, n, false),
+        (ExprKind::Constant(n), ExprKind::Variable(v)) => (v, n, true),
+        _ => return (false, false),
+    };
+    if !same_value(tree, variable, compared) {
+        return (false, false);
+    }
+    (
+        bound::lower(op, literal, reversed, low, negate),
+        bound::upper(op, literal, reversed, high, negate),
+    )
+}
+
+fn guard_matches(
+    tree: &ClosedTree<'_>,
+    condition: Expr,
+    variable: Variable,
+    low: u64,
+    high: u64,
+    negate: bool,
+) -> bool {
+    let (left, right) = match tree.kind(strip(tree, condition)) {
+        ExprKind::And(a, b) if !negate => (a, b),
+        ExprKind::Or(a, b) if negate => (a, b),
+        _ => return false,
+    };
+    let (lo1, hi1) = relation(tree, left, variable, low, high, negate);
+    let (lo2, hi2) = relation(tree, right, variable, low, high, negate);
+    (lo1 && hi2) || (lo2 && hi1)
+}
+
+fn statement_value(statement: &Statement) -> Option<Expr> {
+    match statement {
+        &Statement::Expr(expr) => Some(expr),
+        &Statement::Let { value, .. } => value,
+    }
+}
+
+// Only immediate expressions. A closure or an unrelated branch must not inherit the guard.
+fn direct(tree: &ClosedTree<'_>, branch: Expr, construction: Expr) -> bool {
+    let mut current = branch;
+    for _ in 0..9 {
+        if current == construction {
+            return true;
+        }
+        current = match tree.kind(current) {
+            ExprKind::Value(e) | ExprKind::Called(e) | ExprKind::Return(e) | ExprKind::NeverToAny(e) => e,
+            ExprKind::Construct(_, run) if tree.fields(run).len() == 1 => tree.fields(run)[0].1,
+            _ => return false,
+        };
+    }
+    false
+}
+
+// A returning branch has the never type. When the other branch continues,
+// type checking wraps this branch in a NeverToAny conversion.
+fn branch_root(tree: &ClosedTree<'_>, mut expr: Expr) -> Expr {
+    while let ExprKind::NeverToAny(inner) = tree.kind(expr) {
+        expr = inner;
+    }
+    expr
+}
+
+fn reaches(tree: &ClosedTree<'_>, branch: Expr, construction: Expr) -> bool {
+    let branch = branch_root(tree, branch);
+    if let ExprKind::Block(run, tail) = tree.kind(branch) {
+        for stmt in tree.statements(run) {
+            if let Some(e) = statement_value(stmt) && direct(tree, e, construction) {
+                return true;
+            }
+        }
+        return direct(tree, tail, construction);
+    }
+    direct(tree, branch, construction)
+}
+
+fn returns(tree: &ClosedTree<'_>, expr: Expr) -> bool {
+    match tree.kind(strip(tree, expr)) {
+        ExprKind::Return(_) => true,
+        ExprKind::NeverToAny(inner) => matches!(tree.kind(inner), ExprKind::Return(_)),
+        _ => false,
+    }
+}
+
+fn exits(tree: &ClosedTree<'_>, expr: Expr) -> bool {
+    let expr = branch_root(tree, expr);
+    if let ExprKind::Block(run, tail) = tree.kind(expr) {
+        for stmt in tree.statements(run) {
+            if let &Statement::Expr(e) = stmt && returns(tree, e) {
+                return true;
+            }
+        }
+        return returns(tree, tail);
+    }
+    returns(tree, expr)
+}
+
+// Only preceding statements of the same block can establish the fall-through case.
+fn after_rejection(
+    tree: &ClosedTree<'_>,
+    block: Expr,
+    construction: Expr,
+    variable: Variable,
+    low: u64,
+    high: u64,
+) -> bool {
+    let ExprKind::Block(run, tail) = tree.kind(block) else {
+        return false;
+    };
+    let mut proved = false;
+    for stmt in tree.statements(run) {
+        if let Some(e) = statement_value(stmt) && direct(tree, e, construction) {
+            return proved;
+        }
+        if let &Statement::Expr(expr) = stmt
+            && let ExprKind::If(test, reject, _) = tree.kind(expr)
+            && exits(tree, reject)
+            && guard_matches(tree, test, variable, low, high, true)
+        {
+            proved = true;
+        }
+    }
+    proved && direct(tree, tail, construction)
+}
+
+pub(super) fn guarded(
+    tree: &ClosedTree<'_>,
+    construction: Expr,
+    value: Expr,
+    low: u64,
+    high: u64,
+) -> bool {
+    let ExprKind::Variable(variable) = tree.kind(strip(tree, value)) else {
+        return false;
+    };
+    if !immutable(tree, variable) {
+        return false;
+    }
+    let mut index = 0u32;
+    while let Some(candidate) = tree.expr_at(index) {
+        index += 1;
+        if let ExprKind::If(test, yes, no) = tree.kind(candidate) {
+            if reaches(tree, yes, construction)
+                && guard_matches(tree, test, variable, low, high, false)
+            {
+                return true;
+            }
+            if reaches(tree, no, construction)
+                && guard_matches(tree, test, variable, low, high, true)
+            {
+                return true;
+            }
+        }
+        if after_rejection(tree, candidate, construction, variable, low, high) {
+            return true;
+        }
+    }
+    false
+}

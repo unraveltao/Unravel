@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+use typeck::{ClosedTree, Pattern, PatternKind};
+use types::Access;
+
+pub(super) fn exposes_write(tree: &ClosedTree<'_>, root: Pattern) -> bool {
+    let mut pending = vec![root];
+    while let Some(pattern) = pending.pop() {
+        match tree.pattern_kind(pattern) {
+            PatternKind::Wild | PatternKind::Equal(_) | PatternKind::Between(..) => {}
+            PatternKind::Binding(_, access, nested) => {
+                match access {
+                    None | Some(Access::Shared) => {}
+                    Some(_) => return true,
+                }
+                if let Some(nested) = nested {
+                    pending.push(nested);
+                }
+            }
+            PatternKind::Or(run) => {
+                let branches = tree.subpatterns(run);
+                if branches.is_empty() {
+                    return true;
+                }
+                for &(_, branch) in branches {
+                    pending.push(branch);
+                }
+            }
+            _ => return true,
+        }
+    }
+    false
+}

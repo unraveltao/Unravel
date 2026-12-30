@@ -255,6 +255,11 @@ impl Tree {
         &self.nodes
     }
 
+    /// The checked patterns and their types. A user-defined guard must also cover destructuring.
+    pub fn checked_patterns(&self) -> &[(PatternKind, Ty, Span)] {
+        &self.patterns
+    }
+
     /// That of the first of these `exprs`.
     pub fn first_span(&self, run: Run) -> Option<Span> {
         let first = self.exprs.get(run.start as usize)?;

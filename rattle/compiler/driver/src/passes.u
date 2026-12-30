@@ -398,6 +398,11 @@ fn check_body<'a>(
             ));
         }
 
+        if !scope.safeguards.is_empty() {
+            crate::safeguards::check(
+                &scope.safeguards, id, items, &scratch.inference, scratch.typeck.tree(),
+            )?;
+        }
         let solved = Solved::take(scope, scratch, source, id, text, solver, function);
         return Ok(Progress::Checked(solved));
     }
