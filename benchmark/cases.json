@@ -1,0 +1,413 @@
+{
+  "version": "0.1",
+  "state": "proposed-not-executed",
+  "asset_base_commit": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+  "default_result": "NOT_RUN",
+  "profiles": {
+    "L1": {
+      "purpose": "Scoped correctness gate",
+      "max_minutes_per_site": 30,
+      "default_attempts": 1,
+      "auto_bootstrap": false
+    },
+    "L2": {
+      "purpose": "Version benchmark on matched baselines",
+      "max_minutes_per_site": 90,
+      "initial_pairs": 5,
+      "max_pairs": 10,
+      "max_seconds_per_measured_process": 120,
+      "auto_bootstrap": false
+    },
+    "L3": {
+      "purpose": "Explicit research hypothesis",
+      "max_minutes_per_site": 120,
+      "max_pairs": 10,
+      "requires_approved_scope": true,
+      "auto_bootstrap": false
+    }
+  },
+  "local_resource_policy": {
+    "max_process_tree_memory_mib": 8192,
+    "min_reserved_host_memory_mib": 4096,
+    "require_enforceable_limit": true,
+    "allow_new_dependencies": false,
+    "allow_paid_services": false
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "profile": "L1",
+      "name": "Reference-stage smoke",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "UNRAVEL.md"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "examples/unravel-first"
+        }
+      ],
+      "selection": "Existing stage0 example; use installed compatible AnTT, stage0 --unproved",
+      "oracle": "Executable exit 42; build success; application proof UNPROVED.",
+      "metrics": [
+        "exit_status",
+        "output_digest",
+        "proof_status"
+      ]
+    },
+    {
+      "id": "C02",
+      "profile": "L1",
+      "name": "Native positive/negative verification",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "rattle/examples/unravel_verified/BUILD.bazel"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "rattle/examples/unravel_rejected/BUILD.bazel"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": ".github/workflows/unravel-toolchain.yml"
+        }
+      ],
+      "selection": "Existing verified and rejected examples; Bazel native proof path",
+      "oracle": "Positive test exits 42 under proof-required mode; negative is rejected for its intended false returns goal, not unrelated setup errors.",
+      "metrics": [
+        "wall_ms",
+        "proof_status",
+        "expected_vs_actual",
+        "exit_status"
+      ]
+    },
+    {
+      "id": "C03",
+      "profile": "L1",
+      "name": "Compiler/module regression",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "rattle/compiler/driver/tests/BUILD.bazel"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "rattle/tests/defs.bzl"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "rattle/tests"
+        }
+      ],
+      "selection": "driver_tests_run and affected existing Bazel regression targets; freeze target list before execution",
+      "oracle": "Expected exit and reference stdout; module loader regressions pass. driver_tests_run is unproved.",
+      "metrics": [
+        "pass_count",
+        "fail_count",
+        "not_run_count",
+        "wall_ms"
+      ]
+    },
+    {
+      "id": "C04",
+      "profile": "L1",
+      "name": "AnTT correctness gate",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/devloop.sh"
+        }
+      ],
+      "selection": "FMT_CHECK=1 ./devloop.sh --landing [crate] when upstream permits; unabridged devloop required for cache/kernel/scheduling/limits changes per upstream rule; budget exception needed",
+      "oracle": "Gate success; disclose any skipped checks; no partial run presented as full gate.",
+      "metrics": [
+        "pass_count",
+        "fail_count",
+        "not_run_count",
+        "wall_ms"
+      ]
+    },
+    {
+      "id": "C05",
+      "profile": "L1",
+      "name": "Frozen native arithmetic oracle and wrong-output control",
+      "status": "READY_PINNED_RESEARCH",
+      "assets": [
+        {
+          "ref": "bcfd99ad66f5b204b29e26a8a4853fb3d1638d62",
+          "path": "research/dual-site/round-01/saturating-add-u32.csv"
+        },
+        {
+          "ref": "bcfd99ad66f5b204b29e26a8a4853fb3d1638d62",
+          "path": "research/dual-site/round-01/REPORT.md"
+        },
+        {
+          "ref": "3749d5024784a720145d69e0e3b6ac49642769d3",
+          "path": "research/dual-site/round-02/REPORT.md"
+        }
+      ],
+      "selection": "177 fixed pairs, valid and max-1 mutation; reuse pinned source for available languages, keep proof modes separate",
+      "oracle": "All 177 valid assertions match; mutant fails at intended case (exit14 in pinned fixture); cannot call runtime samples proof.",
+      "metrics": [
+        "pass_count",
+        "wrong_output_count",
+        "exit_status",
+        "proof_status",
+        "output_digest"
+      ]
+    },
+    {
+      "id": "P01",
+      "profile": "L2",
+      "name": "Dependency cache full vs incremental",
+      "status": "READY_PINNED_RESEARCH",
+      "assets": [
+        {
+          "ref": "3749d5024784a720145d69e0e3b6ac49642769d3",
+          "path": "research/dual-site/round-02/a-performance/baseline"
+        },
+        {
+          "ref": "3749d5024784a720145d69e0e3b6ac49642769d3",
+          "path": "research/dual-site/round-02/a-performance/variants"
+        },
+        {
+          "ref": "3749d5024784a720145d69e0e3b6ac49642769d3",
+          "path": "research/dual-site/round-02/REPORT.md"
+        }
+      ],
+      "selection": "12-stage graph, 16 fixed files: no edit, equivalent body, wrong semantic mutation, dependency redirect, signature break, revert; fresh store vs retained store; initial 5 independent pairs",
+      "oracle": "Fresh/warm verdict, diagnostics, outputs and successful artifact digests agree; intended invalid builds reject; no execution of stale output.",
+      "metrics": [
+        "check_wall_ms",
+        "build_wall_ms",
+        "cpu_ms",
+        "peak_rss_bytes",
+        "artifact_bytes",
+        "work_count_if_exposed",
+        "exit_status",
+        "artifact_digest"
+      ],
+      "note": "Existing Blood 0.0.25 harness/fixture; do not infer Unravel or Rust incremental support. Only add matched port when justified."
+    },
+    {
+      "id": "P02",
+      "profile": "L2",
+      "name": "AnTT evaluator fixed microcases",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/measure.sh"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/nat-rec.core.antt"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/memo-shared.core.antt"
+        }
+      ],
+      "selection": "nf n64k, nf n64kR, check memo-shared; use release binaries and existing timing commands; exact subset fixed",
+      "oracle": "Both normal forms are 65536; memo-shared accepted; compare only identical workload/proof semantics.",
+      "metrics": [
+        "wall_ms",
+        "cpu_ms",
+        "admit_ms_if_reported",
+        "peak_rss_bytes",
+        "kernel_steps_if_reported"
+      ]
+    },
+    {
+      "id": "P03",
+      "profile": "L2",
+      "name": "AnTT realistic proof workload",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/workload/README.md"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/workload/Nat.core.antt"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/workload/List.core.antt"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/workload/gen/Fan16.core.antt"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/workload/measure_parallel.py"
+        }
+      ],
+      "selection": "Nat, List, Fan16, check --timings, one logical CPU; parallel runner only on separately selected matched thread-count lane",
+      "oracle": "All pinned definitions checked at same trust scope; equal verdicts; preserve step/phase info.",
+      "metrics": [
+        "wall_ms",
+        "cpu_ms",
+        "admit_ms_if_reported",
+        "peak_rss_bytes",
+        "kernel_steps_if_reported",
+        "checked_count",
+        "thread_count"
+      ]
+    },
+    {
+      "id": "P04",
+      "profile": "L2",
+      "name": "Mathematical proof and negative controls",
+      "status": "READY_PINNED_RESEARCH",
+      "assets": [
+        {
+          "ref": "bcfd99ad66f5b204b29e26a8a4853fb3d1638d62",
+          "path": "research/dual-site/round-01/b-proof"
+        },
+        {
+          "ref": "bcfd99ad66f5b204b29e26a8a4853fb3d1638d62",
+          "path": "research/dual-site/round-01/REPORT.md"
+        },
+        {
+          "ref": "3749d5024784a720145d69e0e3b6ac49642769d3",
+          "path": "research/dual-site/round-02/REPORT.md"
+        }
+      ],
+      "selection": "Use pinned saturated-add spec and branch-equivalence report commands; correct, false and missing-proof cases; no-cache",
+      "oracle": "Expected positive declarations kernel_checked; false and missing proof rejected for intended reason; identical trust assumptions. Mathematical proof is not compiled binary proof.",
+      "metrics": [
+        "proof_wall_ms",
+        "cpu_ms",
+        "peak_rss_bytes",
+        "kernel_checked_count",
+        "proof_status",
+        "expected_vs_actual"
+      ]
+    },
+    {
+      "id": "X01",
+      "profile": "L3",
+      "name": "Full source bootstrap and reproducibility",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": ".github/workflows/unravel-toolchain.yml"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "UNRAVEL.md"
+        }
+      ],
+      "selection": "Only for release/integration or bootstrap change; existing manual CI, separately approved multihour budget",
+      "oracle": "Stage4 = stage5 and unravel = rattle; source and binary digests; positive/negative native verification.",
+      "metrics": [
+        "wall_ms",
+        "artifact_digest",
+        "artifact_bytes",
+        "proof_status"
+      ]
+    },
+    {
+      "id": "X02",
+      "profile": "L3",
+      "name": "Cross-prover performance",
+      "status": "READY_SOURCE",
+      "assets": [
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/cross/README.md"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/cross/run.sh"
+        },
+        {
+          "ref": "0075c51287f0333c0287a4be68f4db3716a7dbcf",
+          "path": "antt/bench/cross/summarize.py"
+        }
+      ],
+      "selection": "Preselect identical case/form and bounded sizes; do not execute full suite automatically; distinguish elaborator vs kernel timing",
+      "oracle": "Same intended proof/normal form, scope and resource-limit policy; unsupported systems not ranked.",
+      "metrics": [
+        "wall_ms",
+        "cpu_ms",
+        "peak_rss_bytes",
+        "exit_status",
+        "proof_status"
+      ]
+    },
+    {
+      "id": "X03",
+      "profile": "L3",
+      "name": "Binary semantic equivalence",
+      "status": "READY_PINNED_RESEARCH",
+      "assets": [
+        {
+          "ref": "bcfd99ad66f5b204b29e26a8a4853fb3d1638d62",
+          "path": "research/dual-site/round-01/c-binary"
+        },
+        {
+          "ref": "3749d5024784a720145d69e0e3b6ac49642769d3",
+          "path": "research/dual-site/round-02/REPORT.md"
+        }
+      ],
+      "selection": "Existing bounded arithmetic fixture, mutated and unsupported bytes; no arbitrary executable claim",
+      "oracle": "Correct semantic equivalence in stated model, intended counterexamples; unsupported stays UNKNOWN; solver proof not independent kernel certificate.",
+      "metrics": [
+        "expected_vs_actual",
+        "solver_status",
+        "wall_ms",
+        "artifact_digest",
+        "proof_status"
+      ]
+    },
+    {
+      "id": "X04",
+      "profile": "L3",
+      "name": "Stale artifact receipt control",
+      "status": "READY_PINNED_RESEARCH",
+      "assets": [
+        {
+          "ref": "090bfe0bf5f5f309a937a349f47decc69e77dd6f",
+          "path": "research/dual-site/round-03/REPORT.md"
+        }
+      ],
+      "selection": "Reuse existing receipt wrapper and negative controls; no replacement harness",
+      "oracle": "Failed/stale/tampered build and stale proof cannot authorize execution; expected runtime start count unchanged.",
+      "metrics": [
+        "pass_count",
+        "fail_count",
+        "runtime_start_count",
+        "artifact_digest"
+      ]
+    },
+    {
+      "id": "X05",
+      "profile": "L3",
+      "name": "Parcel fault comparison and runtime throughput",
+      "status": "PENDING_ASSET_OR_MATCHED_LANE",
+      "assets": [],
+      "historical_reference": "https://github.com/unraveltao/Unravel/issues/12#issuecomment-8181944514",
+      "selection": "Reuse authorized Parcel fixture/217 IDs and 15 seeded faults when accessible; a nonconstant runtime-throughput workload and optimized-mode matching must be verified before timing; never fabricate.",
+      "oracle": "Independent frozen expected outputs; separate native execution, runtime traps and static proof; runtime denominator fixed.",
+      "metrics": [
+        "throughput_ops_s",
+        "wall_ms",
+        "peak_rss_bytes",
+        "wrong_output_count",
+        "trap_count",
+        "proof_status"
+      ]
+    }
+  ]
+}
